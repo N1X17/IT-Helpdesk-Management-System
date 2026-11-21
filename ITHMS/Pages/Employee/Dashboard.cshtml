@@ -1,0 +1,75 @@
+﻿@page
+@model ITHMS.Pages.Employee.DashboardModel
+
+@{
+    ViewData["Title"] = "Employee Dashboard";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold">Employee Dashboard</h2>
+
+    <p class="text-muted mb-4">
+        Welcome to your IT Helpdesk dashboard.
+        Create and track your support requests here.
+    </p>
+
+
+    @*
+    TODO Phase 2:
+    Replace the hardcoded statistics with dynamic values
+    calculated from HelpdeskStore for the logged-in Employee.
+    *@
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Total Tickets</h5>
+                    <h2 class="text-primary">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Open Tickets</h5>
+                    <h2 class="text-warning">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Resolved Tickets</h5>
+                    <h2 class="text-success">0</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>Quick Actions</h4>
+
+            <p class="text-muted">
+                What would you like to do?
+            </p>
+
+            <a asp-page="/Employee/CreateTicket"
+               class="btn btn-primary me-2">
+                Create Ticket
+            </a>
+
+            <a asp-page="/Employee/MyTickets"
+               class="btn btn-outline-primary">
+                My Tickets
+            </a>
+        </div>
+    </div>
+
+</div>

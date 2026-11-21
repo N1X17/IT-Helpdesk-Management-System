@@ -1,0 +1,56 @@
+﻿@page
+@model ITHMS.Pages.Technician.DashboardModel
+
+@{
+    ViewData["Title"] = "Technician Dashboard";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold">Technician Dashboard</h2>
+
+    <p class="text-muted mb-4">View and manage your assigned IT support tickets.</p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Assigned Tickets</h5>
+                    <h2 class="text-primary">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>In Progress</h5>
+                    <h2 class="text-warning">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>Resolved Tickets</h5>
+                    <h2 class="text-success">0</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4>Quick Actions</h4>
+
+            <p class="text-muted">Review and process your assigned tickets.</p>
+
+            <a asp-page="/Technician/AssignedTickets"class="btn btn-primary">View Assigned Tickets</a>
+        </div>
+    </div>
+
+</div>

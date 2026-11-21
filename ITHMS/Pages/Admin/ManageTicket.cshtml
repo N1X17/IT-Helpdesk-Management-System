@@ -1,7 +1,8 @@
 @page
-@model ITHMS.Pages.Tickets.Manage
+@model ITHMS.Pages.Admin.ManageTicketsModel
 @{
     ViewData["Title"] = "Manage Tickets";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
 }
 
 <div class="container mt-4">
@@ -72,7 +73,7 @@
                                 </td>
                                 <td>
                                     <button type="submit" class="btn btn-sm btn-success">Save</button>
-                                    <a asp-page="./Details" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-primary">Details</a>
+                                    <a asp-page="/Admin/TicketDetails" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-primary">View Details</a>
                                 </td>
                             </form>
                         </tr>

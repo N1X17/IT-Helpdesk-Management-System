@@ -1,0 +1,69 @@
+﻿@page
+@model ITHMS.Pages.HelpModel
+@{
+    ViewData["Title"] = "Help & FAQ";
+}
+
+<div class="container mt-5">
+    
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold">Help & FAQ</h1>
+        <p class="lead text-muted">Find answers to common questions about the IT Helpdesk.</p>
+    </div>
+
+    <div class="accordion" id="faqAccordion">
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                    How do I submit a support ticket?
+                </button>
+            </h2>
+            <div class="accordion-collapse collapse" id="faq1" data-bs-parent="#faqAccordtion">
+                <div class="accordion-body">
+                    Log in as an Employee, navigate to Create Ticket, and fill in the required information about your technical issue.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                    How can I track my ticket?
+                </button>
+            </h2>
+            <div class="accordion-collapse collapse" id="faq2" data-bs-parent="#faqAccordtion">
+                <div class="accordion-body">
+                    Open My Tickets from your Employee dashboard to view the status of your submitted requests.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                    Who handles my support request?
+                </button>
+            </h2>
+            <div class="accordion-collapse collapse" id="faq3" data-bs-parent="#faqAccordtion">
+                <div class="accordion-body">
+                    An Administrator assigns your ticket to an IT Technician who investigates and resolves the issue.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                    What are the ticket statuses?
+                </button>
+            </h2>
+            <div class="accordion-collapse collapse" id="faq4" data-bs-parent="#faqAccordtion">
+                <div class="accordion-body">
+                    Open, In Progress, Resolved, and Closed. These indicate the current progress of your support request.
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

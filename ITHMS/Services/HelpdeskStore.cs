@@ -1,6 +1,9 @@
 ﻿
 using ITHMS.Models;
 using ITHMS.Models.Enums;
+using Microsoft.AspNetCore.Identity;
+using System.Runtime.Serialization;
+using System.Security;
 
 namespace ITHMS.Services
 {
@@ -17,15 +20,43 @@ namespace ITHMS.Services
         // Adds sample users to the system.
         static HelpdeskStore()
         {
-            Users.Add(new User() { UserId = 1, FullName = "Demo Employee", Email = "employee@example.com", Role = UserRole.Employee });
-            Users.Add(new User() { UserId = 2, FullName = "Demo Technician", Email = "technician@example.com", Role = UserRole.Technician });
-            Users.Add(new User() { UserId = 3, FullName = "Demo Administrator", Email = "admin@example.com", Role = UserRole.Administrator }); 
+            Users.Add(new User() { UserId = 1, FullName = "Demo Employee", Email = "employee@example.com", Password = "Demo123!", Role = UserRole.Employee });
+            Users.Add(new User() { UserId = 2, FullName = "Demo Technician", Email = "technician@example.com", Password = "Demo123!", Role = UserRole.Technician });
+            Users.Add(new User() { UserId = 3, FullName = "Demo Administrator", Email = "admin@example.com", Password = "Demo123!", Role = UserRole.Administrator }); 
         }
 
         // Returns all users.
         public static List<User> GetUsers()
         {
             return Users;
+        }
+
+        public static User RegisterEmployee(string fullName, string email, string password)
+        {
+            fullName = fullName.Trim();
+            email=email.Trim();
+            if (string.IsNullOrWhiteSpace(fullName))
+                throw new ArgumentException("Full name is required");
+            if (string.IsNullOrWhiteSpace(email)) 
+                throw new ArgumentException("Email is required");
+            if (string.IsNullOrWhiteSpace(password))
+                throw new ArgumentException("Password is required");
+
+            if(Users.Any(u => u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new InvalidOperationException("An account with this email exists.");
+            }
+
+            User newUser = new User
+            {
+                UserId = Users.Count == 0 ? 1 : Users.Max(u => u.UserId + 1),
+                FullName = fullName,
+                Email = email,
+                Password = password,
+                Role = UserRole.Employee
+            };
+            Users.Add(newUser);
+            return newUser;
         }
 
         // Returns all tickets.
@@ -126,6 +157,41 @@ namespace ITHMS.Services
             { CommentId = nextCommentId, TicketId = ticketId, UserId = userId, Message = message.Trim() };
             Comments.Add(comment);
             nextCommentId++;
+        }
+
+        public static User? ValidateLogin(string email,  string password)
+        {
+            return Users.FirstOrDefault(u =>
+                u.Email.Equals(email.Trim(), StringComparison.OrdinalIgnoreCase)
+                && u.Password == password);
+        }
+
+        // TODO Phase 2:
+        // Ensure only an authenticated Administrator can access the Create User functionality.
+        // Replace plaintext password storage with secure password hashing.
+        //Only for admin usage 
+        public static User CreateUser(string fullName, string email, string password, UserRole role)
+        {
+            if (string.IsNullOrWhiteSpace(fullName) ||
+                string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(password)) {
+
+                throw new ArgumentException("All fields required.");
+            }
+
+            fullName = fullName.Trim();
+            email = email.Trim();
+            password = password.Trim();
+
+            if (Users.Any(u => u.Email.ToLower() == email.ToLower()))
+            {
+                throw new InvalidOperationException("An account with this email already exists.");
+            }
+
+            int newID = Users.Count == 0 ? 1 : Users.Max(u => u.UserId) + 1;
+            User newUser = new User { UserId = newID, FullName = fullName, Email = email, Password = password, Role = role };
+            Users.Add(newUser);
+            return newUser;
         }
     }
 }

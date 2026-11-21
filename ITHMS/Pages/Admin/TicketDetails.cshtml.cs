@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using ITHMS.Models;
 using ITHMS.Services;
 using System.ComponentModel.DataAnnotations;
+using ITHMS.Models.Enums;
 
-namespace ITHMS.Pages.Tickets
+namespace ITHMS.Pages.Admin
 {
-    public class Details : PageModel
+    public class TicketDetailsModel : PageModel
     {
         public Ticket? Ticket { get; set; }
         public List<TicketComment> Comments { get; set; } = new();
@@ -24,46 +25,56 @@ namespace ITHMS.Pages.Tickets
             public int UserId { get; set; }
         }
 
-        public IActionResult OnGet(int id)
+        public void OnGet(int id)
         {
+            // TODO Phase 2:
+            // Verify that the logged-in user is an Administrator before displaying the ticket.
+
             Ticket = HelpdeskStore.GetTicket(id);
 
             if (Ticket == null)
             {
-                return NotFound();
+                ModelState.AddModelError("", "Ticket does not exist.");
+                return;
             }
 
             Comments = HelpdeskStore.GetComments(id);
-            return Page();
         }
 
-        public IActionResult OnPostAddComment(int id)
+        public void OnPostAddComment(int id)
         {
+
+            // TODO Phase 2:
+            // Verify that the logged-in user is an Administrator.
+            // Automatically identify the comment author instead of requiring manual UserId input.
+
             Ticket = HelpdeskStore.GetTicket(id);
 
             if (Ticket == null)
             {
-                return NotFound();
+                ModelState.AddModelError("", "Ticket does not exist.");
+                return;
             }
 
+            Comments = HelpdeskStore.GetComments(id);
+            
             if (!ModelState.IsValid)
             {
-                Comments = HelpdeskStore.GetComments(id);
-                return Page();
+                return;
             }
 
             try
             {
                 HelpdeskStore.AddComment(id, NewComment.UserId, NewComment.Message);
+                Response.Redirect("/Technician/TicketDetails?id=" + id);
+                return;
             }
             catch (Exception ex)
             {
-                ModelState.AddModelError(string.Empty, ex.Message);
-                Comments = HelpdeskStore.GetComments(id);
-                return Page();
+                ModelState.AddModelError("", ex.Message);
             }
-
-            return RedirectToPage(new { id });
         }
+
+       
     }
 }

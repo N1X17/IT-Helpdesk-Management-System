@@ -1,17 +1,30 @@
 ﻿@page
 @using ITHMS.Models
-@model ITHMS.Pages.Tickets.IndexModel
+@model ITHMS.Pages.Employee.MyTicketsModel
 @{
     ViewData["Title"] = "View Tickets";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center">
         <div>
             <h2>My Tickets</h2>
+
+            
+            @*This notice is temporary and will be removed once the user-specific filtering is implemented*@
+            <div class="alert alert-info">
+                <strong>Development Preview:</strong>
+                All tickets are currently displayed for testing.<br>
+                In Phase 2, this page will show only tickets
+                submitted by the logged-in employee.
+            </div>
+
+
+
             <p class="text-muted">View IT support requests submitted by the selected employee.</p>
         </div>
-        <a href="/Tickets/Create" class="btn btn-primary">+ New Ticket</a>
+        <a href="/Employee/CreateTicket" class="btn btn-primary">+ New Ticket</a>
     </div>
     <div class="card shadow mt-4">
         <div class="card-body">
@@ -22,10 +35,7 @@
             else
             {
                 <div class="mb-3">
-                    <input type="text"
-                           id="ticketSearch"
-                           class="form-control"
-                           placeholder="Search tickets by title, category, or status..." />
+                    <input type="text" id="ticketSearch" class="form-control" placeholder="Search tickets by title, category, or status..." />
                 </div>
                 <table class="table table-bordered table-hover" id="ticketsTable">
                     <thead class="table-light">
@@ -51,7 +61,7 @@
                                 <td>@ticket.Status</td>
                                 <td>@ticket.CreatedAt</td>
                                 <td>
-                                    <a asp-page="./UserTicketDetails" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-primary">View Details</a>
+                                    <a asp-page="/Employee/TicketDetails" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-primary">View Details</a>
                                 </td>
 
                             </tr>

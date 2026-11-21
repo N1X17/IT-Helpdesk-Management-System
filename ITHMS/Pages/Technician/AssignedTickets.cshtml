@@ -1,0 +1,67 @@
+﻿@page
+@model ITHMS.Pages.Technician.AssignedTicketsModel
+
+@{
+    ViewData["Title"] = "Assigned Tickets";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-3">Assigned Tickets</h2>
+    <div class="alert alert-info">
+        <strong>Development Preview:</strong>
+        All tickets are currently displayed for testing.<br />
+        In Phase 2, only tickets assigned to the
+        logged-in technician will appear here.
+    </div>
+
+    <p class="text-muted">View and manage tickets assigned to you.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            @if (Model.Tickets.Count == 0)
+            {
+                <div class="alert alert-info">No tickets have been assigned yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var ticket in Model.Tickets)
+                            {
+                                <tr>
+                                    <td>@ticket.TicketId</td>
+                                    <td>@ticket.Title</td>
+                                    <td>@ticket.Priority</td>
+                                    <td>@ticket.Status</td>
+                                    <td>@ticket.CreatedAt.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <a asp-page="/Technician/TicketDetails" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-primary"> View Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <a asp-page="/Technician/Dashboard" class="btn btn-secondary mt-3"> Back to Dashboard</a>
+
+</div>

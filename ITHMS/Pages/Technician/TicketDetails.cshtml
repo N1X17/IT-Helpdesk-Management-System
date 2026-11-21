@@ -1,7 +1,8 @@
 @page
-@model ITHMS.Pages.Tickets.Details
+@model ITHMS.Pages.Technician.TicketDetailsModel
 @{
     ViewData["Title"] = "Ticket Details #" + Model.Ticket?.TicketId;
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
 }
 
 <div class="container mt-4">
@@ -68,6 +69,10 @@
         </div>
         <div class="card-body">
             <form method="post" asp-page-handler="AddComment">
+                @*
+                TODO Phase 2:
+                Remove the manual UserId field. Automatically identify the comment author using the logged-in Technician's account.
+                *@
                 <div class="mb-3">
                     <label asp-for="NewComment.UserId" class="form-label">User ID</label>
                     <input asp-for="NewComment.UserId" class="form-control" placeholder="Enter your User ID (e.g., 1, 2, 3)" />
@@ -79,7 +84,7 @@
                     <span asp-validation-for="NewComment.Message" class="text-danger"></span>
                 </div>
                 <button type="submit" class="btn btn-primary">Submit Comment</button>
-                <a asp-page="./Manage" class="btn btn-outline-secondary">Back to Manage</a>
+                <a asp-page="/Technician/AssignedTickets" class="btn btn-outline-secondary">Back to Assigned Tickets</a>
             </form>
         </div>
     </div>

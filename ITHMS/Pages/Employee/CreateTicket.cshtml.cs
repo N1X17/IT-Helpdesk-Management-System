@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using ITHMS.Models;
 using System.Linq;
 
-namespace ITHMS.Pages.Tickets
+namespace ITHMS.Pages.Employee
 {
-    public class CreateModel : PageModel
+    public class CreateTicketModel : PageModel
     {
         public List<User> users = new List<User>();
         public string? Message { get; set; }
@@ -17,6 +17,7 @@ namespace ITHMS.Pages.Tickets
             users = HelpdeskStore.GetUsers();
         }
 
+        //in phase 2 user id will be the logged-in user id but for now will keep the drop down menu
         public void OnPost(int userId, string title, string description, TicketPriority priority, string category)
         {
             users = HelpdeskStore.GetUsers();
@@ -52,6 +53,12 @@ namespace ITHMS.Pages.Tickets
             {
                 try
                 {
+                    // TODO Phase 2:
+                    // Get the currently logged-in Employee's UserId.
+                    // Do not allow employees to manually select who
+                    // is submitting the ticket.
+                    // Automatically associate the new ticket with
+                    // the authenticated employee.
                     HelpdeskStore.CreateTicket(userId, title, description, priority, category);
                     Message = "Ticket created successfully.";
                 }

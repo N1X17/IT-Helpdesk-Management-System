@@ -1,12 +1,14 @@
 ﻿@page
-@model ITHMS.Pages.Tickets.CreateModel
+@model ITHMS.Pages.Employee.CreateTicketModel
 @using ITHMS.Models
 @{
     ViewData["Title"] = "Create Ticket";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
 }
 
 <div class="container mt-4">
     <h2>Create a Ticket</h2>
+    <a asp-page="/Employee/Dashboard" class="btn btn-sm btn-outline-primary">Back to Dashboard</a>
     <p class="text-muted">Submit a new IT request.</p>
     <div class="card shadow-sm mt-4">
         <div class="card-body">
@@ -18,6 +20,13 @@
             }
 
             <form method="post">
+                @*
+                TODO Phase 2:
+                Remove the Employee selection dropdown.
+                The UserId will be obtained automatically
+                from the logged-in Employee.
+                *@
+
                 <div class="mb-3">
                     <label class="form-label">Employee</label>
                     <select name="userId" class="form-select">

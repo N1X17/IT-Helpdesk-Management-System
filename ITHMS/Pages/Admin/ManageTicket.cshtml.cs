@@ -4,9 +4,9 @@ using ITHMS.Models;
 using ITHMS.Models.Enums;
 using ITHMS.Services;
 
-namespace ITHMS.Pages.Tickets
+namespace ITHMS.Pages.Admin
 {
-    public class Manage : PageModel
+    public class ManageTicketsModel : PageModel
     {
         public List<Ticket> Tickets { get; set; } = new();
 
@@ -24,6 +24,10 @@ namespace ITHMS.Pages.Tickets
 
         public void OnGet()
         {
+            // TODO Phase 2:
+            // Verify that the logged-in user is an Administrator.
+            // Only Administrators should access this page.
+
             var query = HelpdeskStore.GetTickets().AsQueryable();
 
             if (!string.IsNullOrEmpty(SearchTerm))
@@ -44,25 +48,37 @@ namespace ITHMS.Pages.Tickets
             Tickets = query.ToList();
         }
 
-        public IActionResult OnPostUpdate(int id, int? assignedTechnicianId, TicketStatus status, TicketPriority priority)
+        public void OnPostUpdate(int id, int? assignedTechnicianId, TicketStatus status, TicketPriority priority)
         {
+            // TODO Phase 2:
+            // Verify that the logged-in user is an Administrator before allowing ticket modifications.
+
             var ticket = HelpdeskStore.GetTicket(id);
             if (ticket == null)
             {
-                return NotFound();
+                ModelState.AddModelError("", "Ticket does not exist.");
+                OnGet(); //to reload the page's data
+                return;
             }
 
-            if (assignedTechnicianId.HasValue)
+            try
             {
-                HelpdeskStore.AssignTechnician(id, assignedTechnicianId.Value);
+                if (assignedTechnicianId.HasValue)
+                {
+                    HelpdeskStore.AssignTechnician(id, assignedTechnicianId.Value);
+                }
+
+                HelpdeskStore.UpdateStatus(id, status);
+                ticket.Priority = priority;
+                Response.Redirect("/Admin/ManageTickets");
+                return;
             }
-            
-            HelpdeskStore.UpdateStatus(id, status);
-            ticket.Priority = priority; 
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                OnGet();
+            }
 
-            FeedbackMessage = $"Ticket #{id} has been successfully updated.";
-
-            return RedirectToPage();
         }
     }
 }
