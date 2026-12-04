@@ -1,86 +1,88 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using ITHMS.Models;
-using ITHMS.Services;
 using System.ComponentModel.DataAnnotations;
 using ITHMS.Models.Enums;
+using ITHMS.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
 
 namespace ITHMS.Pages.Technician
 {
     public class TicketDetailsModel : PageModel
     {
-        public Ticket? Ticket { get; set; }
-        public List<TicketComment> Comments { get; set; } = new();
+        private readonly TicketSql _db;
+
+        public TicketDetailsModel(TicketSql db)
+        {
+            _db = db;
+        }
+
+        public TicketRow? Ticket { get; set; }
+        public List<CommentRow> Comments { get; set; } = new();
 
         [BindProperty]
-        public CommentInputModel NewComment { get; set; } = new();
+        [Required(ErrorMessage = "Please enter a comment message.")]
+        [StringLength(1000, ErrorMessage = "The comment must not exceed 1000 characters.")]
+        public string? Message { get; set; }
 
-        public class CommentInputModel
+        [TempData]
+        public string? SuccessMessage { get; set; }
+
+        
+        public IActionResult OnGet(int id)
         {
-            [Required(ErrorMessage = "Please enter a comment message.")]
-            [StringLength(1000, ErrorMessage = "The comment must not exceed 1000 characters.")]
-            public string Message { get; set; } = string.Empty;
+            var denied = AccessGuard.Require(this, 1);
+            if (denied != null) return denied;
 
-            [Required(ErrorMessage = "User ID is required.")]
-            public int UserId { get; set; }
-        }
-
-        public void OnGet(int id)
-        {
-
-            // TODO Phase 2:
-            // Retrieve the currently logged-in Technician's UserId.
-            // Verify that the ticket is assigned to that technician.
-            // If not assigned, deny access to the ticket.
-            // For now, allow viewing any ticket by its ID to test the page flow.
-
-            Ticket = HelpdeskStore.GetTicket(id);
-
-            if (Ticket == null)
-            {
-                ModelState.AddModelError("", "Ticket does not exist.");
-                return;
-            }
-
-            Comments = HelpdeskStore.GetComments(id);
-        }
-
-        public void OnPostAddComment(int id)
-        {
-
-            // TODO Phase 2:
-            // Get the logged-in Technician's UserId.
-            // Automatically use it as the comment author.
-            // Remove the manual UserId input from the form.
-            // Verify the ticket is assigned to the technician before allowing comments.
-
-            Ticket = HelpdeskStore.GetTicket(id);
-
-            if (Ticket == null)
-            {
-                ModelState.AddModelError("", "Ticket does not exist.");
-                return;
-            }
-
-            Comments = HelpdeskStore.GetComments(id);
-            
-            if (!ModelState.IsValid)
-            {
-                return;
-            }
+            int techId = HttpContext.Session.GetInt32("UserId")!.Value;
 
             try
             {
-                HelpdeskStore.AddComment(id, NewComment.UserId, NewComment.Message);
-                Response.Redirect("/Technician/TicketDetails?id=" + id);
-                return;
+                //Only returns the ticket if it is assigned to this technician
+                Ticket = _db.GetTicket(id, techId);
+                if (Ticket != null)
+                    Comments = _db.GetComments(id);
             }
-            catch (Exception ex)
+            catch (SqlException)
             {
-                ModelState.AddModelError("", ex.Message);
+                ModelState.AddModelError("", "Could not load the ticket from the database.");
             }
+
+            return Page();
         }
 
-       
+        public IActionResult OnPostAddComment(int id)
+        {
+            var denied = AccessGuard.Require(this, 1);
+            if (denied != null) return denied;
+
+            int techId = HttpContext.Session.GetInt32("UserId")!.Value;
+
+            try
+            {
+                Ticket = _db.GetTicket(id, techId);
+                if (Ticket == null)
+                    return Page();
+
+                Comments = _db.GetComments(id);
+
+                if (Ticket.Status == TicketStatus.Closed)
+                {
+                    ModelState.AddModelError("", "Comments cannot be added to a closed ticket.");
+                    return Page();
+                }
+
+                if (!ModelState.IsValid)
+                    return Page();
+
+                _db.AddComment(id, techId, Message!.Trim());
+                SuccessMessage = "Comment added successfully.";
+                return RedirectToPage(new { id });
+            }
+            catch (SqlException)
+            {
+                ModelState.AddModelError("", "A database error occurred. Please try again.");
+                return Page();
+            }
+        }
     }
 }
