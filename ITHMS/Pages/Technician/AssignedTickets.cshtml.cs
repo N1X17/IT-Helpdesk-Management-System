@@ -1,37 +1,62 @@
+using System.Data;
+using ITHMS.Models.Enums;
+using ITHMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ITHMS.Models.Enums;
-using ITHMS.Models;
-using ITHMS.Services;
+using Microsoft.Data.SqlClient;
 
 namespace ITHMS.Pages.Technician
 {
     public class AssignedTicketsModel : PageModel
     {
-        public List<Ticket> Tickets { get; set; } = new List<Ticket>();
-        public void OnGet()
-        {
-            if (HttpContext.Session.GetInt32("UserId") == null)
-            {
-                Response.Redirect("/Account/Login");
-                return;
-            }
-            if (HttpContext.Session.GetInt32("UserRole") != 1)
-            {
-                Response.Redirect("/Account/AccessDenied");
-                return;
-            }
-            // TODO Phase 2:
-            // Retrieve the currently logged-in Technician's UserId.
-            // Display only tickets assigned to that technician.
-            //
-            // Future filtering:
-            // Tickets = HelpdeskStore.GetTickets()
-            //     .Where(t => t.AssignedTechnicianId == currentUserId)
-            //     .ToList();
+        private readonly TicketSql _db;
 
-            // For now, display all tickets for testing.
-            Tickets = HelpdeskStore.GetTickets();
+        public AssignedTicketsModel(TicketSql db)
+        {
+            _db = db;
+        }
+
+        public List<TicketRow> Tickets { get; set; } = new();
+
+        public IActionResult OnGet()
+        {
+            var denied = AccessGuard.Require(this, 1);
+            if (denied != null) return denied;
+
+            int techId = HttpContext.Session.GetInt32("UserId")!.Value;
+
+            try
+            {
+                const string sql = @"
+                    SELECT TicketId, Title, Category, Priority, Status, CreatedAt
+                    FROM dbo.Tickets
+                    WHERE AssignedTechnicianId = @UserId
+                    ORDER BY CreatedAt DESC, TicketId DESC";
+
+                using var conn = _db.CreateConnection();
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = techId;
+                conn.Open();
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    Tickets.Add(new TicketRow
+                    {
+                        TicketId = r.GetInt32(0),
+                        Title = r.GetString(1),
+                        Category = r.GetString(2),
+                        Priority = (TicketPriority)r.GetInt32(3),
+                        Status = (TicketStatus)r.GetInt32(4),
+                        CreatedAt = r.GetDateTimeOffset(5).LocalDateTime
+                    });
+                }
+            }
+            catch (SqlException)
+            {
+                ModelState.AddModelError("", "Could not load your tickets from the database.");
+            }
+
+            return Page();
         }
     }
 }

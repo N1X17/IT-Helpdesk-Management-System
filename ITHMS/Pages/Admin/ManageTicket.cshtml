@@ -1,5 +1,6 @@
 @page
-@model ITHMS.Pages.Admin.ManageTicketsModel
+@using ITHMS.Models.Enums
+@model ITHMS.Pages.Admin.ManageTicketModel
 @{
     ViewData["Title"] = "Manage Tickets";
     Layout = "/Pages/Shared/_DashboardLayout.cshtml";
@@ -8,11 +9,26 @@
 <div class="container mt-4">
     <h2 class="mb-4">Manage Support Tickets</h2>
 
-    @if (!string.IsNullOrEmpty(Model.FeedbackMessage))
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @Model.FeedbackMessage
+            @Model.SuccessMessage
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    @if (Model.FilterFromCookie)
+    {
+        <div class="alert alert-secondary py-2">
+            Your saved status filter (<strong>@Model.FilterStatus</strong>) was restored from a cookie.
         </div>
     }
 
@@ -24,13 +40,13 @@
         </div>
         <div class="col-md-3">
             <label asp-for="FilterStatus" class="form-label">Status</label>
-            <select asp-for="FilterStatus" asp-items="Html.GetEnumSelectList<ITHMS.Models.Enums.TicketStatus>()" class="form-select">
+            <select asp-for="FilterStatus" asp-items="Html.GetEnumSelectList<TicketStatus>()" class="form-select">
                 <option value="">All Statuses</option>
             </select>
         </div>
         <div class="col-md-3">
             <label asp-for="FilterPriority" class="form-label">Priority</label>
-            <select asp-for="FilterPriority" asp-items="Html.GetEnumSelectList<ITHMS.Models.Enums.TicketPriority>()" class="form-select">
+            <select asp-for="FilterPriority" asp-items="Html.GetEnumSelectList<TicketPriority>()" class="form-select">
                 <option value="">All Priorities</option>
             </select>
         </div>
@@ -46,7 +62,8 @@
                 <tr>
                     <th>ID</th>
                     <th>Title</th>
-                    <th>Technician ID</th>
+                    <th>Created By</th>
+                    <th>Technician</th>
                     <th>Status</th>
                     <th>Priority</th>
                     <th>Actions</th>
@@ -55,37 +72,61 @@
             <tbody>
                 @if (Model.Tickets.Any())
                 {
-                    @foreach (var ticket in Model.Tickets)
+                    @foreach (var t in Model.Tickets)
                     {
                         <tr>
-                            <td>@ticket.TicketId</td>
-                            <td><strong>@ticket.Title</strong></td>
-                            <form method="post" asp-page-handler="Update">
-                                <input type="hidden" name="id" value="@ticket.TicketId" />
-                                <td>
-                                    <input type="number" name="assignedTechnicianId" value="@ticket.AssignedTechnicianId" class="form-control form-control-sm" placeholder="Tech ID" />
-                                </td>
-                                <td>
-                                    <select name="status" asp-for="@ticket.Status" asp-items="Html.GetEnumSelectList<ITHMS.Models.Enums.TicketStatus>()" class="form-select form-select-sm"></select>
-                                </td>
-                                <td>
-                                    <select name="priority" asp-for="@ticket.Priority" asp-items="Html.GetEnumSelectList<ITHMS.Models.Enums.TicketPriority>()" class="form-select form-select-sm"></select>
-                                </td>
-                                <td>
+                            <td>@t.TicketId</td>
+                            <td><strong>@t.Title</strong></td>
+                            <td>@t.CreatedByName</td>
+                            <td>
+                                <select name="assignedTechnicianId" form="f@(t.TicketId)" class="form-select form-select-sm">
+                                    <option value="">Unassigned</option>
+                                    @foreach (var tech in Model.Technicians)
+                                    {
+                                        <option value="@tech.Id" selected="@(t.AssignedTechnicianId == tech.Id)">@tech.Name</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <select name="status" form="f@(t.TicketId)" class="form-select form-select-sm">
+                                    @foreach (var s in Enum.GetValues<TicketStatus>())
+                                    {
+                                        <option value="@((int)s)" selected="@(s == t.Status)">@s</option>
+                                    }
+                                </select>
+                            </td>
+                            <td>
+                                <select name="priority" form="f@(t.TicketId)" class="form-select form-select-sm">
+                                    @foreach (var p in Enum.GetValues<TicketPriority>())
+                                    {
+                                        <option value="@((int)p)" selected="@(p == t.Priority)">@p</option>
+                                    }
+                                </select>
+                            </td>
+                            <td class="text-nowrap">
+                                <form id="f@(t.TicketId)" method="post" asp-page-handler="Update" class="d-inline">
+                                    <input type="hidden" name="id" value="@t.TicketId" />
                                     <button type="submit" class="btn btn-sm btn-success">Save</button>
-                                    <a asp-page="/Admin/TicketDetails" asp-route-id="@ticket.TicketId" class="btn btn-sm btn-outline-primary">View Details</a>
-                                </td>
-                            </form>
+                                </form>
+                                <a asp-page="/Admin/TicketDetails" asp-route-id="@t.TicketId" class="btn btn-sm btn-outline-primary">Details</a>
+                                <form method="post" asp-page-handler="Delete" class="d-inline"
+                                      onsubmit="return confirm('Delete ticket #@t.TicketId and its comments?');">
+                                    <input type="hidden" name="id" value="@t.TicketId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                     }
                 }
                 else
                 {
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">No tickets found matching your criteria.</td>
+                        <td colspan="7" class="text-center text-muted py-4">No tickets found matching your criteria.</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
+
+    <a asp-page="/Admin/Dashboard" class="btn btn-secondary mt-3">Back to Dashboard</a>
 </div>
