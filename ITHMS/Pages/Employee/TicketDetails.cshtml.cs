@@ -9,23 +9,36 @@ namespace ITHMS.Pages.Employee
     {
         public Ticket? Ticket { get; set; }
 
-        public void OnGet(int id)
+        public void OnGet()
         {
+            int? currentUserId = HttpContext.Session.GetInt32("UserId");
+            if (currentUserId == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 0)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
 
-            // TODO Phase 2:
-            // Verify that the requested ticket belongs to
-            // the currently logged-in Employee.
-            //
-            // If Ticket.UserId does not match the logged-in
-            // Employee's UserId, deny access.
-            //
-            // For now, ticket details are displayed using
-            // the ticket ID for development testing.
+            if (!int.TryParse(Request.Query["id"], out int id))
+            {
+                ModelState.AddModelError("", "Invalid ticket ID");
+                return;
+            }
 
             Ticket = HelpdeskStore.GetTicket(id);
             if (Ticket == null)
             {
                 ModelState.AddModelError("", "Ticket does not exist.");
+                return;
+            }
+            if (Ticket.UserId != currentUserId)
+            {
+                Ticket = null;
+                Response.Redirect("/Account/AccessDenied");
             }
         }
 

@@ -7,6 +7,16 @@ namespace ITHMS.Pages.Technician
     {
         public void OnGet()
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 1)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
             // TODO Phase 2:
             // Retrieve the logged-in Technician's UserId.
             // Calculate dashboard statistics for tickets

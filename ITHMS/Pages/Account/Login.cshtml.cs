@@ -25,13 +25,19 @@ namespace ITHMS.Pages.Account
         public void OnPost()
         {
             if (!ModelState.IsValid) return;
-            User? user = HelpdeskStore.ValidateLogin(Email, Password);
+            User? user = HelpdeskStore.ValidateLogin(Email!, Password!);
 
             if(user == null)
             {
                 ModelState.AddModelError("", "Invalid email or passowrd");
                 return;
             }
+
+            HttpContext.Session.Clear();
+            HttpContext.Session.SetInt32("UserId", user.UserId);
+            HttpContext.Session.SetString("FullName", user.FullName);
+            HttpContext.Session.SetString("Email", user.Email);
+            HttpContext.Session.SetInt32("UserRole", (int)user.Role);
 
             if (user.Role == UserRole.Employee) Response.Redirect("/Employee/Dashboard");
             else if (user.Role == UserRole.Technician) Response.Redirect("/Technician/Dashboard");

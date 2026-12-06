@@ -14,12 +14,33 @@ namespace ITHMS.Pages.Employee
 
         public void OnGet()
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 0)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
             users = HelpdeskStore.GetUsers();
         }
 
         //in phase 2 user id will be the logged-in user id but for now will keep the drop down menu
         public void OnPost(int userId, string title, string description, TicketPriority priority, string category)
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 0)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
+
             users = HelpdeskStore.GetUsers();
             if (!users.Any(u =>u.UserId == userId &&u.Role == UserRole.Employee))
             {

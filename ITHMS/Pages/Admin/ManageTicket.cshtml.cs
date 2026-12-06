@@ -24,6 +24,17 @@ namespace ITHMS.Pages.Admin
 
         public void OnGet()
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 2)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
+
             // TODO Phase 2:
             // Verify that the logged-in user is an Administrator.
             // Only Administrators should access this page.
@@ -50,6 +61,16 @@ namespace ITHMS.Pages.Admin
 
         public void OnPostUpdate(int id, int? assignedTechnicianId, TicketStatus status, TicketPriority priority)
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 2)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
             // TODO Phase 2:
             // Verify that the logged-in user is an Administrator before allowing ticket modifications.
 

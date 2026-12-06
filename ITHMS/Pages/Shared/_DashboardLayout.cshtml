@@ -1,4 +1,12 @@
-﻿<!DOCTYPE html>
+﻿@{
+    int? role = Context.Session.GetInt32("UserRole");
+    string DashboardPage = "/Index";
+    if (role == 0) DashboardPage = "/Employee/Dashboard";
+    else if (role == 1) DashboardPage = "/Technician/Dashboard";
+    else if (role == 2) DashboardPage = "/Admin/Dashboard";
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -21,7 +29,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" asp-page="/Index">Home</a>
+                        <a class="nav-link" href="@DashboardPage">Dashboard</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" asp-page="/Account/Profile">Profile</a>

@@ -7,6 +7,11 @@ namespace ITHMS.Pages.Account
     {
         public void OnGet()
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
             // TODO Phase 2:
             // 1. Identify the currently logged-in user.
             // 2. Retrieve their information from HelpdeskStore.

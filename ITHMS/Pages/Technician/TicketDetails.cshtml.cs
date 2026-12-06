@@ -27,6 +27,16 @@ namespace ITHMS.Pages.Technician
 
         public void OnGet(int id)
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 1)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
 
             // TODO Phase 2:
             // Retrieve the currently logged-in Technician's UserId.
@@ -47,6 +57,16 @@ namespace ITHMS.Pages.Technician
 
         public void OnPostAddComment(int id)
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 1)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
 
             // TODO Phase 2:
             // Get the logged-in Technician's UserId.

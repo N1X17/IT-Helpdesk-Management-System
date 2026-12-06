@@ -10,15 +10,11 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center p-4">
                     <h2 class="mb-3">Logout</h2>
-                    @*
-                        TODO Phase 2:
-                        Implement actual logout functionality.
-                        Clear authentication information and redirect the user to Home.
-                    *@
-
-                    <div class="alert alert-info">
-                    Not Developed yet
-                    </div>
+                    <p>Are you sure you want to logout?</p>
+                    <form method="post">
+                        <button class="btn btn-danger" type="submit">Logout</button>
+                        <a href="@Model.DashboardPage" class="btn btn-secondary">Cancel</a>
+                    </form>
 
                 </div>
             </div>

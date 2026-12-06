@@ -11,16 +11,19 @@ namespace ITHMS.Pages.Employee
 
         public void OnGet()
         {
-            // TODO Phase 2:
-            // Get the currently logged-in Employee's UserId.
-            // Filter tickets to display only those created
-            // by that employee.
-            //
-            // Example future condition:
-            // .Where(t => t.UserId == currentUserId)
+            int? currentUserId = HttpContext.Session.GetInt32("UserId");
 
-            // For now, display all tickets for page testing.
-            Tickets = HelpdeskStore.GetTickets();
+            if (currentUserId == null)
+            {
+                Response.Redirect("/Account/Login");
+                return;
+            }
+            if (HttpContext.Session.GetInt32("UserRole") != 0)
+            {
+                Response.Redirect("/Account/AccessDenied");
+                return;
+            }
+            Tickets = HelpdeskStore.GetTickets().Where(t => t.UserId == currentUserId).ToList();
         }
     }
 }
