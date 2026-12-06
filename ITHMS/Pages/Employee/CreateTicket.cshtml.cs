@@ -4,14 +4,21 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ITHMS.Models;
 using System.Linq;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace ITHMS.Pages.Employee
 {
     public class CreateTicketModel : PageModel
     {
-        public List<User> users = new List<User>();
         public string? Message { get; set; }
-
+        private readonly TicketSql _db;
+        private readonly IMemoryCache _cache;
+        public CreateTicketModel(TicketSql db, IMemoryCache cache)
+        {
+            _db = db;
+            _cache = cache;
+        }
         public void OnGet()
         {
             if (HttpContext.Session.GetInt32("UserId") == null)
@@ -24,13 +31,13 @@ namespace ITHMS.Pages.Employee
                 Response.Redirect("/Account/AccessDenied");
                 return;
             }
-            users = HelpdeskStore.GetUsers();
         }
 
         //in phase 2 user id will be the logged-in user id but for now will keep the drop down menu
-        public void OnPost(int userId, string title, string description, TicketPriority priority, string category)
+        public void OnPost(string title, string description, TicketPriority priority, string category)
         {
-            if (HttpContext.Session.GetInt32("UserId") == null)
+            int? userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null)
             {
                 Response.Redirect("/Account/Login");
                 return;
@@ -40,13 +47,13 @@ namespace ITHMS.Pages.Employee
                 Response.Redirect("/Account/AccessDenied");
                 return;
             }
-
-            users = HelpdeskStore.GetUsers();
-            if (!users.Any(u =>u.UserId == userId &&u.Role == UserRole.Employee))
+            if (!ModelState.IsValid)
             {
-                Message = "Please select an Employee.";
+                Message = "Invalid form input.";
+                return;
             }
-            else if (string.IsNullOrWhiteSpace(title))
+
+            if (string.IsNullOrWhiteSpace(title))
             {
                 Message = "Ticket title is required.";
             }
@@ -66,7 +73,7 @@ namespace ITHMS.Pages.Employee
             {
                 Message = "Invalid ticket priority.";
             }
-            else if (string.IsNullOrWhiteSpace(category) || !new[] { "Hardware", "Software", "Network", "Account" }.Contains(category))
+            else if (category != "Hardware" && category != "Software" && category != "Network" && category != "Account")
             {
                 Message = "Please select a valid category.";
             }
@@ -74,16 +81,25 @@ namespace ITHMS.Pages.Employee
             {
                 try
                 {
-                    // TODO Phase 2:
-                    // Get the currently logged-in Employee's UserId.
-                    // Do not allow employees to manually select who
-                    // is submitting the ticket.
-                    // Automatically associate the new ticket with
-                    // the authenticated employee.
-                    HelpdeskStore.CreateTicket(userId, title, description, priority, category);
+                    using (SqlConnection conn = _db.CreateConnection())
+                    {
+                        string sql = @"INSERT INTO dbo.Tickets (Title, Description, Category, Priority, UserId)
+                                       VALUES (@Title, @Description, @Category, @Priority, @UserId);";
+                        SqlCommand cmd = new SqlCommand(sql, conn);
+                        cmd.Parameters.AddWithValue("@Title", title.Trim());
+                        cmd.Parameters.AddWithValue("@Description", description.Trim());
+                        cmd.Parameters.AddWithValue("@Category", category);
+                        cmd.Parameters.AddWithValue("@Priority", (int)priority);
+                        cmd.Parameters.AddWithValue("@UserId", userId.Value);
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+                        conn.Close();
+                    }
+                    //forces the Admin to retrieve statistics from SQL Server
+                    _cache.Remove(HelpdeskAppState.AdminStatsCacheKey);
                     Message = "Ticket created successfully.";
                 }
-                catch (Exception)
+                catch (SqlException)
                 {
                     Message = "Error creating ticket.";
                 }

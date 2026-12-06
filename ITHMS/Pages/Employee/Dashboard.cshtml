@@ -14,44 +14,45 @@
         Welcome to your IT Helpdesk dashboard.
         Create and track your support requests here.
     </p>
+    @if(Model.Message != null)
+    {
+        <div class="alert alert-danger">@Model.Message</div>
+    }
+    else
+    {
+        <div class="row g-3 mb-4">
 
-
-    @*
-    TODO Phase 2:
-    Replace the hardcoded statistics with dynamic values
-    calculated from HelpdeskStore for the logged-in Employee.
-    *@
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Total Tickets</h5>
-                    <h2 class="text-primary">0</h2>
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Total Tickets</h5>
+                        <h2 class="text-primary">@Model.TotalTickets</h2>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Open Tickets</h5>
-                    <h2 class="text-warning">0</h2>
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Open Tickets</h5>
+                        <h2 class="text-warning">@Model.OpenTickets</h2>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <h5>Resolved Tickets</h5>
-                    <h2 class="text-success">0</h2>
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Resolved Tickets</h5>
+                        <h2 class="text-success">@Model.ResolvedTickets</h2>
+                    </div>
                 </div>
             </div>
+
         </div>
 
-    </div>
-
+    }
+    
     <div class="card shadow-sm">
         <div class="card-body">
             <h4>Quick Actions</h4>
@@ -71,5 +72,4 @@
             </a>
         </div>
     </div>
-
 </div>
