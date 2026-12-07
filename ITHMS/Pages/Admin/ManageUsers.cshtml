@@ -26,7 +26,7 @@
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label asp-for="FullName" class="form-label"Full Name></label>
+                        <label asp-for="FullName" class="form-label">Full Name</label>
                         <input asp-for="FullName" class="form-control" />
                         <span asp-validation-for="FullName" class="text-danger"></span>
                     </div>
@@ -99,7 +99,6 @@
                                 <th>Full Name</th>
                                 <th>Email</th>
                                 <th>Role</th>
-                                <th>Action</th>
                             </tr>
                         </thead>
 
@@ -115,14 +114,6 @@
                                         <span class="badge bg-secondary">@user.Role</span>
                                     </td>
 
-                                    <td>
-                                        @*
-                                            TODO:
-                                            Add Edit Role functionality
-                                        *@
-
-                                        <button class="btn btn-sm btn-outline-primary" disabled> Edit</button>
-                                    </td>
                                 </tr>
                             }
                         </tbody>

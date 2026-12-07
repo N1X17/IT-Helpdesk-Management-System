@@ -10,28 +10,28 @@
     <h2 class="fw-bold mb-3">My Profile</h2>
 
     <p class="text-muted">
-        View and manage your account information.
+        Your account information.
     </p>
-
-    @*
-        TODO Phase 2:
-        Replace this placeholder with the logged-in user's information from HelpdeskStore.
-
-        Display:
-        - Full Name
-        - Email
-        - Role
-
-        Add a form to update profile information.
-        The user must only be able to edit their own account.
-    *@
 
     <div class="card shadow-sm">
         <div class="card-body">
             <h5 class="mb-3">Account Information</h5>
-            <div class="alert alert-info">
-                Not develped yet.
-            </div>
+            <div class="text-danger" asp-validation-summary="All"></div>
+            @if(Model.CurrentUser != null)
+            {
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Full Name</label>
+                    <input type="text" class="form-control" value="@Model.CurrentUser.FullName" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email</label>
+                    <input type="text" class="form-control" value="@Model.CurrentUser.Email" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Role</label>
+                    <input type="text" class="form-control" value="@Model.CurrentUser.Role" readonly />
+                </div>
+            }
         </div>
     </div>
 

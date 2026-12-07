@@ -14,39 +14,28 @@
         <div class="card-body">
             @if(Model.Message != null)
             {
-                <div class="alert alertinfo">
-                    @Model.Message
-                </div>
+                if (Model.Message == "Ticket created successfully.")
+                {
+                    <div class="alert alert-success">
+                        @Model.Message
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+                        @Model.Message
+                    </div>
+                }
             }
 
             <form method="post">
-                @*
-                TODO Phase 2:
-                Remove the Employee selection dropdown.
-                The UserId will be obtained automatically
-                from the logged-in Employee.
-                *@
-
-                <div class="mb-3">
-                    <label class="form-label">Employee</label>
-                    <select name="userId" class="form-select">
-                        @foreach (User user in Model.users)
-                            {
-                                if (user.Role == Models.Enums.UserRole.Employee)
-                                {
-                                <option value="@user.UserId"> @user.FullName</option>
-                                }
-                            }
-                        </select>
-                </div>
-
                 <div class="mb-3">
                     <label class="form-label">Ticket Title</label>
                     <input type="text" name="title" class="form-control" placeholder="Enter ticket title" />
                 </div>
 
                 <div class="mb-3">
-                    <label class="fprm-label">Description</label>
+                    <label class="form-label">Description</label>
                     <input type="text" name="description" class="form-control" placeholder="Enter issue description" />
                 </div>
 

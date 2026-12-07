@@ -82,6 +82,15 @@ namespace ITHMS.Pages.Admin
             var denied = AccessGuard.Require(this, 2);
             if (denied != null) return denied;
 
+            if (!ModelState.IsValid || id <= 0 ||
+                !Request.Form.ContainsKey("status") ||
+                !Request.Form.ContainsKey("priority") ||
+                !Request.Form.ContainsKey("assignedTechnicianId"))
+            {
+                ErrorMessage = "Invalid form input.";
+                return RedirectToPage();
+            }
+
             if (status < 0 || status > 3 || priority < 0 || priority > 3)
             {
                 ErrorMessage = "Invalid status or priority value.";
@@ -141,7 +150,11 @@ namespace ITHMS.Pages.Admin
         {
             var denied = AccessGuard.Require(this, 2);
             if (denied != null) return denied;
-
+            if (!ModelState.IsValid || id <= 0)
+            {
+                ErrorMessage = "Invalid ticket ID.";
+                return RedirectToPage();
+            }
             try
             {
                 using var conn = _db.CreateConnection();

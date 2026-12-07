@@ -13,7 +13,10 @@
                 <div class="card-body p-4">
 
                     <h2 class="text-center mb-3">Login</h2>
-
+                    @if (TempData["SuccessMsg"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["SuccessMsg"]</div>
+                    }
                     <p class="text-muted text-center mb-4">Enter your email and password to access your dashboard</p>
 
                     
