@@ -33,7 +33,7 @@ namespace ITHMS.Pages.Employee
             }
         }
 
-        //in phase 2 user id will be the logged-in user id but for now will keep the drop down menu
+        // Retrieve the ticket creator's ID from Session
         public void OnPost(string title, string description, TicketPriority priority, string category)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
