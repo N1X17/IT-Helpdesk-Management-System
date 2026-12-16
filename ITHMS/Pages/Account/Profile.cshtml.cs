@@ -1,64 +1,52 @@
+using ITHMS.Data;
+using ITHMS.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ITHMS.Models;
-using ITHMS.Models.Enums;
-using ITHMS.Services;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace ITHMS.Pages.Account
 {
     public class ProfileModel : PageModel
     {
         public User? CurrentUser { get; set; }
-        private readonly TicketSql _db;
 
-        public ProfileModel(TicketSql db)
+        private readonly HelpdeskDbContext _context;
+
+        public ProfileModel(HelpdeskDbContext context)
         {
-            _db = db;
+            _context = context;
         }
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
+
             if (userId == null)
-            {
-                Response.Redirect("/Account/Login");
-                return;
-            }
+                return Redirect("/Account/Login");
+
             try
             {
-                using(SqlConnection conn = _db.CreateConnection())
-                {
-                    string sql = @"SELECT UserId, FullName, Email, Role
-                                   FROM dbo.Users WHERE UserId = @UserId";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
-                    cmd.Parameters.AddWithValue("@UserId", userId);
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    if (reader.Read())
-                    {
-                        CurrentUser = new User
-                        {
-                            UserId = (int)reader["UserId"],
-                            FullName = (string)reader["FullName"],
-                            Email = (string)reader["Email"],
-                            Role = (UserRole)(int)reader["Role"]
-                        };
+                CurrentUser = _context.Users
+                    .AsNoTracking()
+                    .FirstOrDefault(u => u.UserId == userId.Value);
 
-                    }
-                    reader.Close();
-                }
-                if(CurrentUser == null)
+                if (CurrentUser == null)
                 {
                     HttpContext.Session.Clear();
-                    Response.Redirect("/Account/Login");
-                    return;
+                    return Redirect("/Account/Login");
                 }
             }
-            catch (SqlException)
+            catch (Exception ex) when (
+                ex is Microsoft.Data.SqlClient.SqlException ||
+                ex is InvalidOperationException)
             {
-                ModelState.AddModelError("", "Unable to  retrieve profile information");
+                ModelState.AddModelError(
+                    "",
+                    "Unable to retrieve profile information"
+                );
             }
+
+            return Page();
         }
     }
 }

@@ -1,10 +1,9 @@
-using ITHMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
-using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Identity;
 using ITHMS.Models;
+using ITHMS.Data;
 using ITHMS.Models.Enums;
 
 namespace ITHMS.Pages.Account
@@ -32,63 +31,83 @@ namespace ITHMS.Pages.Account
         [Compare("Password", ErrorMessage ="Passwords do not match")]
         public string? ConfirmPassword { get; set; }
 
-        private readonly TicketSql _db;
-        public RegisterModel(TicketSql db)
+        
+        private readonly HelpdeskDbContext _context;
+
+        public RegisterModel(HelpdeskDbContext context)
         {
-            _db = db;
+            _context = context;
         }
+
 
         public void OnGet()
         {
         }
 
-        public void OnPost()
+        
+        public IActionResult OnPost()
         {
-            if (!ModelState.IsValid) return;
+            if (!ModelState.IsValid)
+                return Page();
+
+            User user = new User
+            {
+                FullName = FullName!.Trim(),
+                Email = Email!.Trim(),
+                Role = UserRole.Employee
+            };
+
+            if (_context.Users.Any(u => u.Email == user.Email))
+            {
+                ModelState.AddModelError("Email", "This email is already registered.");
+                return Page();
+            }
+
+            string username = user.Email.Split('@')[0];
+
+            if (_context.UserAccounts.Any(a => a.Username == username))
+            {
+                ModelState.AddModelError("Email", "This username is already taken.");
+                return Page();
+            }
+
+            PasswordHasher<User> hasher = new PasswordHasher<User>();
+            string passwordHash = hasher.HashPassword(user, Password!);
+
             try
             {
-                User user = new User
+                using (var transaction = _context.Database.BeginTransaction())
                 {
-                    FullName = FullName!.Trim(),
-                    Email = Email!.Trim(),
-                    Role = UserRole.Employee
-                };
-                PasswordHasher<User> hasher = new PasswordHasher<User>();
-                string passwordHash = hasher.HashPassword(user, Password!);
-                using (SqlConnection conn = _db.CreateConnection())
-                {
-                    conn.Open();
-                    using (SqlTransaction transaction = conn.BeginTransaction())
-                    {
-                        //insert in Users
-                        string sql1 = @"INSERT INTO dbo.Users (FullName, Email, Role)
-                                       VALUES (@FullName, @Email, 0);
-                                       SELECT CAST(SCOPE_IDENTITY() AS INT);";//retrieves the new UserId
-                        SqlCommand cmd1 = new SqlCommand(sql1, conn, transaction);
-                        cmd1.Parameters.AddWithValue("@FullName", user.FullName);
-                        cmd1.Parameters.AddWithValue("@Email", user.Email);
-                        int userId = (int)cmd1.ExecuteScalar();
+                    _context.Users.Add(user);
+                    _context.SaveChanges();
 
-                        //insert in UsrAccount
-                        string sql2 = @"INSERT INTO dbo.UserAccounts (UserId, Username, Email, PasswordHash)
-                                       VALUES (@UserId, @Username, @Email, @PasswordHash);";
-                        SqlCommand cmd2 = new SqlCommand(sql2, conn, transaction);
-                        cmd2.Parameters.AddWithValue("@UserId", userId);
-                        string username = user.Email.Split('@')[0];
-                        cmd2.Parameters.AddWithValue("@Username", username);
-                        cmd2.Parameters.AddWithValue("@Email", user.Email);
-                        cmd2.Parameters.AddWithValue("@PasswordHash", passwordHash);
-                        cmd2.ExecuteNonQuery();
-                        transaction.Commit();
-                    }
+                    UserAccount account = new UserAccount
+                    {
+                        UserId = user.UserId,
+                        Username = username,
+                        Email = user.Email,
+                        PasswordHash = passwordHash
+                    };
+
+                    _context.UserAccounts.Add(account);
+                    _context.SaveChanges();
+
+                    transaction.Commit();
                 }
+
                 TempData["SuccessMsg"] = "Registration successful!";
-                Response.Redirect("/Account/Login");
+                return Redirect("/Account/Login");
             }
-            catch (SqlException)
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException)
             {
-                ModelState.AddModelError("", "Registration failed. Please try again.");
+                ModelState.AddModelError(
+                    "",
+                    "Registration failed. Please try again."
+                );
+
+                return Page();
             }
         }
+
     }
 }

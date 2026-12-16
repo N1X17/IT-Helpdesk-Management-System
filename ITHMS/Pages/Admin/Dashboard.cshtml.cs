@@ -1,25 +1,35 @@
+
+using ITHMS.Data;
 using ITHMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.EntityFrameworkCore;
 
 namespace ITHMS.Pages.Admin
 {
     public class DashboardModel : PageModel
     {
-        private readonly TicketSql _db;
+        private readonly HelpdeskDbContext _context;
         private readonly IMemoryCache _cache;
         private readonly HelpdeskAppState _appState;
 
-        public DashboardModel(TicketSql db, IMemoryCache cache, HelpdeskAppState appState)
+        public DashboardModel(
+            HelpdeskDbContext context,
+            IMemoryCache cache,
+            HelpdeskAppState appState)
         {
-            _db = db;
+            _context = context;
             _cache = cache;
             _appState = appState;
         }
 
-        public record DashboardStats(int Total, int Open, int Resolved, int Users);
+        public record DashboardStats(
+            int Total,
+            int Open,
+            int Resolved,
+            int Users
+        );
 
         public DashboardStats Stats { get; set; } = new(0, 0, 0, 0);
         public bool FromCache { get; set; }
@@ -29,14 +39,15 @@ namespace ITHMS.Pages.Admin
         public IActionResult OnGet()
         {
             var denied = AccessGuard.Require(this, 2);
-            if (denied != null) return denied;
+            if (denied != null)
+                return denied;
 
-            //Application state
             TotalVisits = _appState.RecordDashboardVisit();
             Announcement = _appState.Announcement;
 
-            //Cache state
-            if (_cache.TryGetValue(HelpdeskAppState.AdminStatsCacheKey, out DashboardStats? cached) && cached != null)
+            if (_cache.TryGetValue(
+                    HelpdeskAppState.AdminStatsCacheKey,
+                    out DashboardStats? cached) && cached != null)
             {
                 Stats = cached;
                 FromCache = true;
@@ -45,32 +56,48 @@ namespace ITHMS.Pages.Admin
             {
                 try
                 {
-                    Stats = LoadStatsFromSql();
-                    _cache.Set(HelpdeskAppState.AdminStatsCacheKey, Stats, TimeSpan.FromSeconds(30));
+                    Stats = LoadStatsFromEf();
+
+                    _cache.Set(
+                        HelpdeskAppState.AdminStatsCacheKey,
+                        Stats,
+                        TimeSpan.FromSeconds(30)
+                    );
                 }
-                catch (SqlException)
+                catch (Exception ex) when (
+                    ex is Microsoft.Data.SqlClient.SqlException ||
+                    ex is InvalidOperationException)
                 {
-                    ModelState.AddModelError("", "Could not load statistics from the database.");
+                    ModelState.AddModelError(
+                        "",
+                        "Could not load statistics from the database."
+                    );
                 }
             }
 
             return Page();
         }
 
-        private DashboardStats LoadStatsFromSql()
+        private DashboardStats LoadStatsFromEf()
         {
-            const string sql = @"
-                SELECT (SELECT COUNT(*) FROM dbo.Tickets),
-                       (SELECT COUNT(*) FROM dbo.Tickets WHERE Status = 0),
-                       (SELECT COUNT(*) FROM dbo.Tickets WHERE Status = 2),
-                       (SELECT COUNT(*) FROM dbo.Users)";
+            int total = _context.Tickets.Count();
 
-            using var conn = _db.CreateConnection();
-            using var cmd = new SqlCommand(sql, conn);
-            conn.Open();
-            using var r = cmd.ExecuteReader();
-            r.Read();
-            return new DashboardStats(r.GetInt32(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3));
+            int open = _context.Tickets.Count(
+                t => (int)t.Status == 0
+            );
+
+            int resolved = _context.Tickets.Count(
+                t => (int)t.Status == 2
+            );
+
+            int users = _context.Users.Count();
+
+            return new DashboardStats(
+                total,
+                open,
+                resolved,
+                users
+            );
         }
     }
 }

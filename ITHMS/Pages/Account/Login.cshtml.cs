@@ -1,89 +1,117 @@
+
+using ITHMS.Data;
+using ITHMS.Models;
 using ITHMS.Models.Enums;
-using ITHMS.Services;
-using Microsoft.AspNetCore.Http.Timeouts;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.Design.Serialization;
-using ITHMS.Models;
-using Microsoft.Data.SqlClient;
-using Microsoft.AspNetCore.Identity;
-using System.IO.Pipelines;
+
 namespace ITHMS.Pages.Account
 {
     public class LoginModel : PageModel
     {
         [BindProperty]
-        [Required(ErrorMessage ="Email is required")]
+        [Required(ErrorMessage = "Email is required")]
         [EmailAddress]
         public string? Email { get; set; }
 
         [BindProperty]
-        [Required(ErrorMessage ="Passowrd is required")]
+        [Required(ErrorMessage = "Password is required")]
         public string? Password { get; set; }
 
-        private readonly TicketSql _db;
-        public LoginModel(TicketSql db)
+        private readonly HelpdeskDbContext _context;
+
+        public LoginModel(HelpdeskDbContext context)
         {
-            _db = db;
+            _context = context;
         }
+
         public void OnGet()
         {
         }
 
-        public void OnPost()
+        public IActionResult OnPost()
         {
-            if (!ModelState.IsValid) return;
+            if (!ModelState.IsValid)
+                return Page();
 
             try
             {
-                using (SqlConnection conn = _db.CreateConnection())
+                string email = Email!.Trim();
+
+                var account = _context.UserAccounts
+                    .AsNoTracking()
+                    .FirstOrDefault(a => a.Email == email);
+
+                if (account == null)
                 {
-                    string sql = @"SELECT u.UserId, u.FullName, u.Email, u.Role, a.PasswordHash
-                                    FROM dbo.Users u, dbo.UserAccounts a
-                                    WHERE u.UserId = a.UserId AND a.Email = @Email";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
-                    cmd.Parameters.AddWithValue("@Email", Email!.Trim());
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    if (!reader.Read())
-                    {
-                        ModelState.AddModelError("", "Invalid email or passowrd");
-                        return;
-                    }
-                    User user = new User
-                    {
-                        UserId = (int)reader["UserId"],
-                        FullName = (string)reader["FullName"],
-                        Email = (string)reader["Email"],
-                        Role = (UserRole)(int)reader["Role"]
-                    };
-                    string passwordHash = (string)reader["PasswordHash"];
-                    reader.Close();
-
-                    // Verify the entered password
-                    PasswordHasher<User> hasher = new PasswordHasher<User>();
-                    var result = hasher.VerifyHashedPassword(user, passwordHash, Password!);
-                    if (result == PasswordVerificationResult.Failed)
-                    {
-                        ModelState.AddModelError("", "Invalid email or passowrd");
-                        return;
-                    }
-
-                    HttpContext.Session.Clear();
-                    HttpContext.Session.SetInt32("UserId", user.UserId);
-                    HttpContext.Session.SetString("FullName", user.FullName);
-                    HttpContext.Session.SetString("Email", user.Email);
-                    HttpContext.Session.SetInt32("UserRole", (int)user.Role);
-
-                    if (user.Role == UserRole.Employee) Response.Redirect("/Employee/Dashboard");
-                    else if (user.Role == UserRole.Technician) Response.Redirect("/Technician/Dashboard");
-                    else if (user.Role == UserRole.Administrator) Response.Redirect("/Admin/Dashboard");
+                    ModelState.AddModelError(
+                        "",
+                        "Invalid email or password"
+                    );
+                    return Page();
                 }
+
+                User? user = _context.Users
+                    .AsNoTracking()
+                    .FirstOrDefault(u => u.UserId == account.UserId);
+
+                if (user == null)
+                {
+                    ModelState.AddModelError(
+                        "",
+                        "Invalid email or password"
+                    );
+                    return Page();
+                }
+
+                var hasher = new PasswordHasher<User>();
+
+                var result = hasher.VerifyHashedPassword(
+                    user,
+                    account.PasswordHash,
+                    Password!
+                );
+
+                if (result == PasswordVerificationResult.Failed)
+                {
+                    ModelState.AddModelError(
+                        "",
+                        "Invalid email or password"
+                    );
+                    return Page();
+                }
+
+                HttpContext.Session.Clear();
+                HttpContext.Session.SetInt32("UserId", user.UserId);
+                HttpContext.Session.SetString("FullName", user.FullName);
+                HttpContext.Session.SetString("Email", user.Email);
+                HttpContext.Session.SetInt32("UserRole", (int)user.Role);
+
+                if (user.Role == UserRole.Employee)
+                    return Redirect("/Employee/Dashboard");
+
+                if (user.Role == UserRole.Technician)
+                    return Redirect("/Technician/Dashboard");
+
+                if (user.Role == UserRole.Administrator)
+                    return Redirect("/Admin/Dashboard");
+
+                return Redirect("/");
             }
-            catch (SqlException)
+            catch (Exception ex) when (
+                ex is DbUpdateException ||
+                ex is Microsoft.Data.SqlClient.SqlException ||
+                ex is InvalidOperationException)
             {
-                ModelState.AddModelError("", "Unable to connect to the database. Please try again.");
+                ModelState.AddModelError(
+                    "",
+                    "Unable to access the database. Please try again."
+                );
+
+                return Page();
             }
         }
     }

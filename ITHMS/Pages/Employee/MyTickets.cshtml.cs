@@ -1,10 +1,9 @@
-using ITHMS.Services;
+using ITHMS.Data;
+using ITHMS.Models;
+using ITHMS.Models.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ITHMS.Models;
-using Microsoft.Data.SqlClient;
-using ITHMS.Models.Enums;
-using System.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace ITHMS.Pages.Employee
 {
@@ -12,62 +11,43 @@ namespace ITHMS.Pages.Employee
     {
         public List<Ticket> Tickets = new List<Ticket>();
         public string? Message { get; set; }
-        private readonly TicketSql _db;
 
-        public MyTicketsModel(TicketSql db)
+        private readonly HelpdeskDbContext _context;
+
+        public MyTicketsModel(HelpdeskDbContext context)
         {
-            _db = db;
+            _context = context;
         }
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
-            int? currentUserId = HttpContext.Session.GetInt32("UserId");
+            int? currentUserId =
+                HttpContext.Session.GetInt32("UserId");
 
             if (currentUserId == null)
-            {
-                Response.Redirect("/Account/Login");
-                return;
-            }
-            if (HttpContext.Session.GetInt32("UserRole") != 0)
-            {
-                Response.Redirect("/Account/AccessDenied");
-                return;
-            }
+                return Redirect("/Account/Login");
+
+            if (HttpContext.Session.GetInt32("UserRole") !=
+                (int)UserRole.Employee)
+                return Redirect("/Account/AccessDenied");
 
             try
             {
-                using (SqlConnection conn = _db.CreateConnection())
-                {
-                    string sql = @"SELECT TicketId, Title, Description, Category, Priority, Status, CreatedAt, UserId, AssignedTechnicianId
-                                   FROM dbo.Tickets WHERE UserId = @UserId ORDER BY TicketId DESC;";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
-                    cmd.Parameters.AddWithValue("@UserId", currentUserId.Value);
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    while (reader.Read())
-                    {
-                        Ticket ticket = new Ticket
-                        {
-                            TicketId = reader.GetInt32(0),
-                            Title = reader.GetString(1),
-                            Description = reader.GetString(2),
-                            Category = reader.GetString(3),
-                            Priority = (TicketPriority)reader.GetInt32(4),
-                            Status = (TicketStatus)reader.GetInt32(5),
-                            CreatedAt = reader.GetDateTimeOffset(6).LocalDateTime,
-                            UserId = reader.GetInt32(7),
-                            AssignedTechnicianId = reader.IsDBNull(8)? null: reader.GetInt32(8) //might not be assigned
-                        };
-                        Tickets.Add(ticket);
-                    }
-                    reader.Close();
-                }
+                Tickets = _context.Tickets
+                    .AsNoTracking()
+                    .Where(t => t.UserId == currentUserId.Value)
+                    .OrderByDescending(t => t.TicketId)
+                    .ToList();
             }
-            catch (SqlException)
+            catch (Exception ex) when (
+                ex is Microsoft.Data.SqlClient.SqlException ||
+                ex is InvalidOperationException)
             {
                 Tickets.Clear();
                 Message = "Error retrieving tickets";
             }
+
+            return Page();
         }
     }
 }

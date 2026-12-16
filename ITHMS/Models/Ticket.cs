@@ -20,7 +20,9 @@ namespace ITHMS.Models
         public int UserId {  get; set; }
         public int? AssignedTechnicianId {  get; set; }
         public TicketStatus Status { get; set; } = TicketStatus.Open;
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        
+        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
+
         public TicketPriority Priority { get; set; } = TicketPriority.Medium;
 
         [Required(ErrorMessage = "Please select a category.")]

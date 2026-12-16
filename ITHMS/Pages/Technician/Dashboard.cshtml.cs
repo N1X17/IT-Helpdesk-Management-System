@@ -1,19 +1,23 @@
+
+using ITHMS.Data;
+using ITHMS.Models.Enums;
 using ITHMS.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.Data.SqlClient;
-using System.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace ITHMS.Pages.Technician
 {
     public class DashboardModel : PageModel
     {
-        private readonly TicketSql _db;
+        private readonly HelpdeskDbContext _context;
         private readonly HelpdeskAppState _appState;
 
-        public DashboardModel(TicketSql db, HelpdeskAppState appState)
+        public DashboardModel(
+            HelpdeskDbContext context,
+            HelpdeskAppState appState)
         {
-            _db = db;
+            _context = context;
             _appState = appState;
         }
 
@@ -26,9 +30,11 @@ namespace ITHMS.Pages.Technician
         public IActionResult OnGet()
         {
             var denied = AccessGuard.Require(this, 1);
-            if (denied != null) return denied;
+            if (denied != null)
+                return denied;
 
-            int techId = HttpContext.Session.GetInt32("UserId")!.Value;
+            int techId = HttpContext.Session
+                .GetInt32("UserId")!.Value;
 
             // Application State (shared with the admin dashboard)
             TotalVisits = _appState.RecordDashboardVisit();
@@ -36,28 +42,25 @@ namespace ITHMS.Pages.Technician
 
             try
             {
-                const string sql = @"
-                    SELECT COUNT(*),
-                           ISNULL(SUM(CASE WHEN Status = 1 THEN 1 ELSE 0 END), 0),
-                           ISNULL(SUM(CASE WHEN Status = 2 THEN 1 ELSE 0 END), 0)
-                    FROM dbo.Tickets
-                    WHERE AssignedTechnicianId = @UserId";
+                var assignedTickets = _context.Tickets
+                    .AsNoTracking()
+                    .Where(t => t.AssignedTechnicianId == techId);
 
-                using var conn = _db.CreateConnection();
-                using var cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.Add("@UserId", SqlDbType.Int).Value = techId;
-                conn.Open();
-                using var r = cmd.ExecuteReader();
-                if (r.Read())
-                {
-                    AssignedCount = r.GetInt32(0);
-                    InProgressCount = r.GetInt32(1);
-                    ResolvedCount = r.GetInt32(2);
-                }
+                AssignedCount = assignedTickets.Count();
+
+                InProgressCount = assignedTickets.Count(t =>
+                    t.Status == TicketStatus.InProgress);
+
+                ResolvedCount = assignedTickets.Count(t =>
+                    t.Status == TicketStatus.Resolved);
             }
-            catch (SqlException)
+            catch (Exception ex) when (
+                ex is Microsoft.Data.SqlClient.SqlException ||
+                ex is InvalidOperationException)
             {
-                ModelState.AddModelError("", "Could not load statistics from the database.");
+                ModelState.AddModelError(
+                    "",
+                    "Could not load statistics from the database.");
             }
 
             return Page();

@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using ITHMS.Services;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using ITHMS.Data;
+using ITHMS.Models.Enums;
 
 namespace ITHMS.Pages.Employee
 {
@@ -11,52 +12,45 @@ namespace ITHMS.Pages.Employee
         public int OpenTickets { get; set; }
         public int ResolvedTickets { get; set; }
         public string? Message { get; set; }
-        private readonly TicketSql _db;
 
-        public DashboardModel(TicketSql db)
+        private readonly HelpdeskDbContext _context;
+
+        public DashboardModel(HelpdeskDbContext context)
         {
-            _db = db;
+            _context = context;
         }
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
+
             if (userId == null)
-            {
-                Response.Redirect("/Account/Login");
-                return;
-            }
-            if (HttpContext.Session.GetInt32("UserRole") != 0)
-            {
-                Response.Redirect("/Account/AccessDenied");
-                return;
-            }
+                return Redirect("/Account/Login");
+
+            if (HttpContext.Session.GetInt32("UserRole") !=
+                (int)UserRole.Employee)
+                return Redirect("/Account/AccessDenied");
 
             try
             {
-                using(SqlConnection conn = _db.CreateConnection())
-                {
-                    string sql = @"SELECT COUNT(*), COUNT(CASE WHEN Status = 0 THEN 1 END),
-                                    COUNT (CASE WHEN Status = 2 THEN 1 END)
-                                    FROM dbo.Tickets WHERE UserId = @userId;";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
-                    cmd.Parameters.AddWithValue("@UserId", userId);
-                    conn.Open();
-                    SqlDataReader reader = cmd.ExecuteReader();
-                    if (reader.Read())
-                    {
-                        TotalTickets = reader.GetInt32(0);
-                        OpenTickets = reader.GetInt32(1);
-                        ResolvedTickets = reader.GetInt32(2);
-                    }
-                    reader.Close();
+                var tickets = _context.Tickets
+                    .AsNoTracking()
+                    .Where(t => t.UserId == userId.Value);
 
-                }
+                TotalTickets = tickets.Count();
+
+                OpenTickets = tickets.Count(t => (int)t.Status == 0);
+
+                ResolvedTickets = tickets.Count(t => (int)t.Status == 2);
             }
-            catch (SqlException)
+            catch (Exception ex) when (
+                ex is Microsoft.Data.SqlClient.SqlException ||
+                ex is InvalidOperationException)
             {
-                Message = "Error retrieving tickets statistis";
+                Message = "Error retrieving tickets statistics";
             }
+
+            return Page();
         }
     }
 }

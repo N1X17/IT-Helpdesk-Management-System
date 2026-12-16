@@ -1,0 +1,56 @@
+@model ITHMS.Models.User
+
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<h2>Create User</h2>
+
+
+<div asp-validation-summary="All"
+     class="text-danger mb-3">
+</div>
+
+<form asp-controller="Users" asp-action="Create" method="post">
+    <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input asp-for="FullName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    
+    <div class="mb-3">
+        <label for="Password" class="form-label">Password</label>
+        <input type="password"
+               id="Password"
+               name="Password"
+               class="form-control"
+               minlength="6"
+               required />
+    </div>
+
+
+    <div class="mb-3">
+        <label class="form-label">Role</label>
+        <select asp-for="Role"
+                asp-items="Html.GetEnumSelectList<ITHMS.Models.Enums.UserRole>()"
+
+                class="form-select">
+        </select>
+    </div>
+
+    
+    <button type="submit" class="btn btn-primary">
+        Create User
+    </button>
+
+
+    <a asp-controller="Users"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Back to Users
+    </a>
+</form>

@@ -1,8 +1,20 @@
 using ITHMS.Services;
+using ITHMS.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+builder.Services.AddDbContext<HelpdeskDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("HelpdeskDb")
+    )
+);
+
+
 builder.Services.AddRazorPages();
+
+builder.Services.AddControllersWithViews();
 
 //Session state
 builder.Services.AddDistributedMemoryCache();
@@ -20,7 +32,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<HelpdeskAppState>();
 
 //SQL helper used by Admin and Technician pages
-builder.Services.AddScoped<TicketSql>();
+
 
 var app = builder.Build();
 
@@ -39,7 +51,10 @@ app.UseSession();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-    .WithStaticAssets();
+app.MapRazorPages();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Tickets}/{action=Index}/{id?}");
 
 app.Run();
