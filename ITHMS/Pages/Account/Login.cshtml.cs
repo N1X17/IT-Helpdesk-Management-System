@@ -90,14 +90,16 @@ namespace ITHMS.Pages.Account
                 HttpContext.Session.SetString("Email", user.Email);
                 HttpContext.Session.SetInt32("UserRole", (int)user.Role);
 
+               
                 if (user.Role == UserRole.Employee)
-                    return Redirect("/Employee/Dashboard");
+                    return Redirect("/mvc/Employee/Dashboard");
 
                 if (user.Role == UserRole.Technician)
-                    return Redirect("/Technician/Dashboard");
+                    return Redirect("/mvc/Technician/Dashboard");
 
                 if (user.Role == UserRole.Administrator)
-                    return Redirect("/Admin/Dashboard");
+                    return Redirect("/mvc/Admin/Dashboard");
+
 
                 return Redirect("/");
             }

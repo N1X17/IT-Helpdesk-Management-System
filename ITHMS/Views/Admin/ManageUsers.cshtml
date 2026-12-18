@@ -1,0 +1,193 @@
+
+@using ITHMS.Models
+@using ITHMS.Models.Enums
+
+@{
+    ViewData["Title"] = "Manage Users";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+
+    var users = ViewBag.Users as List<User> ?? new List<User>();
+
+    UserRole? filterRole = ViewBag.FilterRole;
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Manage Users</h2>
+            <p class="text-muted mb-0">
+                View and manage system user accounts.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Create New User</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form action="/mvc/Admin/CreateUser"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name</label>
+                        <input type="text"
+                               name="fullName"
+                               class="form-control"
+                               maxlength="80"
+                               required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               maxlength="120"
+                               required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               minlength="6"
+                               required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Role</label>
+                        <select name="role" class="form-select">
+                            <option value="Employee">Employee</option>
+                            <option value="Technician">Technician</option>
+                            <option value="Administrator">Administrator</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary mt-3">
+                    Create User
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <form action="/mvc/Admin/ManageUsers"
+          method="get"
+          class="row g-3 mb-4 align-items-end">
+
+        <div class="col-md-5">
+            <input type="text"
+                   name="searchTerm"
+                   value="@ViewBag.SearchTerm"
+                   class="form-control"
+                   placeholder="Search by name or email" />
+        </div>
+
+        <div class="col-md-4">
+            <select name="filterRole" class="form-select">
+                <option value="">All Roles</option>
+
+                @foreach (var role in Enum.GetValues<UserRole>())
+                {
+                    <option value="@role"
+                            selected="@(filterRole == role)">
+                        @role
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <div class="d-flex gap-2">
+                <button type="submit"
+                        class="btn btn-primary flex-fill">
+                    Search
+                </button>
+
+                
+                <a href="/mvc/Admin/ManageUsers"
+                   class="btn btn-secondary flex-fill">
+                    Reset
+                </a>
+
+            </div>
+        </div>
+
+    </form>
+
+    <!-- Users Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            @if (users.Count == 0)
+            {
+                <div class="alert alert-info">
+                    No users found.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>User ID</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var user in users)
+                            {
+                                <tr>
+                                    <td>@user.UserId</td>
+                                    <td>@user.FullName</td>
+                                    <td>@user.Email</td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @user.Role
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <a href="/mvc/Admin/Dashboard"
+       class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+
+</div>

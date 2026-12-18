@@ -1,0 +1,192 @@
+
+@using ITHMS.Services
+@using ITHMS.Models.Enums
+
+@{
+    var ticket = ViewBag.Ticket as TicketRow;
+    var comments = ViewBag.Comments as List<CommentRow>
+                   ?? new List<CommentRow>();
+
+    ViewData["Title"] = "Ticket Details #" + ticket?.TicketId;
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container mt-4">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All"
+             class="alert alert-danger"></div>
+    }
+
+    @if (ticket == null)
+    {
+        <div class="alert alert-danger">
+            Ticket not found or not assigned to you.
+        </div>
+
+        <a href="/mvc/Technician/AssignedTickets"
+           class="btn btn-outline-secondary">
+            Back to Assigned Tickets
+        </a>
+    }
+    else
+    {
+        <!-- Ticket Summary -->
+        <div class="card mb-4 shadow-sm">
+
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    #@ticket.TicketId - @ticket.Title
+                </h4>
+
+                <span class="badge bg-light text-dark">
+                    @ticket.Status
+                </span>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row mb-3">
+
+                    <div class="col-md-3">
+                        <strong>Priority:</strong>
+                        <span class="badge bg-warning text-dark">
+                            @ticket.Priority
+                        </span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <strong>Created By:</strong>
+                        @ticket.CreatedByName
+                    </div>
+
+                    <div class="col-md-3">
+                        <strong>Category:</strong>
+                        @ticket.Category
+                    </div>
+
+                    <div class="col-md-3">
+                        <strong>Created At:</strong>
+                        @ticket.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <h5>Description:</h5>
+                <p class="card-text text-muted">
+                    @ticket.Description
+                </p>
+
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="card mb-4 shadow-sm">
+
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Comments &amp; Notes</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (comments.Any())
+                {
+                    <div class="list-group list-group-flush">
+
+                        @foreach (var comment in comments)
+                        {
+                            <div class="list-group-item mb-2 rounded border-start border-4 border-info bg-light">
+
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong class="text-primary">
+                                        @comment.AuthorName
+                                    </strong>
+
+                                    <small class="text-muted">
+                                        @comment.CreatedAt.ToString("g")
+                                    </small>
+                                </div>
+
+                                <p class="mb-0 text-dark">
+                                    @comment.Message
+                                </p>
+
+                            </div>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted text-center my-3">
+                        No comments yet for this ticket.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+        <!-- Add Comment -->
+        <div class="card shadow-sm mb-5">
+
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Add a New Comment</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (ticket.Status == TicketStatus.Closed)
+                {
+                    <div class="alert alert-warning">
+                        Comments cannot be added to a closed ticket.
+                    </div>
+                }
+                else
+                {
+                    <form action="/mvc/Technician/AddComment/@ticket.TicketId"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">
+                                Message
+                            </label>
+
+                            <textarea id="message"
+                                      name="message"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="1000"
+                                      required
+                                      placeholder="Write your comment here..."></textarea>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Submit Comment
+                        </button>
+
+                        <a href="/mvc/Technician/AssignedTickets"
+                           class="btn btn-outline-secondary">
+                            Back to Assigned Tickets
+                        </a>
+
+                    </form>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>

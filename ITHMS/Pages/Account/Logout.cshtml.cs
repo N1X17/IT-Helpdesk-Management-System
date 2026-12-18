@@ -14,9 +14,14 @@ namespace ITHMS.Pages.Account
                 return;
             }
             int? role = HttpContext.Session.GetInt32("UserRole");
-            if (role == 0) DashboardPage = "/Employee/Dashboard";
-            else if (role == 1) DashboardPage = "/Technician/Dashboard";
-            else if (role == 2) DashboardPage = "/Admin/Dashboard";
+            
+            if (role == 0)
+                DashboardPage = "/mvc/Employee/Dashboard";
+            else if (role == 1)
+                DashboardPage = "/mvc/Technician/Dashboard";
+            else if (role == 2)
+                DashboardPage = "/mvc/Admin/Dashboard";
+
         }
 
         public void OnPost()

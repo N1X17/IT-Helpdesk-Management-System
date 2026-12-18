@@ -1,0 +1,245 @@
+
+@using ITHMS.Models.Enums
+@using ITHMS.Services
+
+@{
+    ViewData["Title"] = "Manage Tickets";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+
+    var tickets = ViewBag.Tickets as List<TicketRow>
+                  ?? new List<TicketRow>();
+
+    var technicians =
+        ViewBag.Technicians as List<(int Id, string Name)>
+        ?? new List<(int Id, string Name)>();
+
+    TicketStatus? filterStatus = ViewBag.FilterStatus;
+    TicketPriority? filterPriority = ViewBag.FilterPriority;
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Manage Support Tickets</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger"></div>
+
+    @if (ViewBag.FilterFromCookie == true)
+    {
+        <div class="alert alert-secondary py-2">
+            Your saved status filter
+            (<strong>@filterStatus</strong>)
+            was restored from a cookie.
+        </div>
+    }
+
+    <!-- Filtering Form -->
+    <form action="/mvc/Admin/ManageTicket"
+          method="get"
+          class="row g-3 mb-4 p-3 bg-light border rounded shadow-sm">
+
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input type="text"
+                   name="searchTerm"
+                   value="@ViewBag.SearchTerm"
+                   class="form-control"
+                   placeholder="Search by title or description..." />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="filterStatus" class="form-select">
+                <option value="">All Statuses</option>
+
+                @foreach (var s in Enum.GetValues<TicketStatus>())
+                {
+                    <option value="@((int)s)"
+                            selected="@(filterStatus == s)">
+                        @s
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Priority</label>
+            <select name="filterPriority" class="form-select">
+                <option value="">All Priorities</option>
+
+                @foreach (var p in Enum.GetValues<TicketPriority>())
+                {
+                    <option value="@((int)p)"
+                            selected="@(filterPriority == p)">
+                        @p
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit"
+                    class="btn btn-primary w-100">
+                Filter
+            </button>
+        </div>
+    </form>
+
+    <!-- Tickets Table -->
+    <div class="table-responsive shadow-sm">
+        <table class="table table-striped table-hover align-middle bg-white border">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Created By</th>
+                    <th>Technician</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (tickets.Any())
+                {
+                    @foreach (var t in tickets)
+                    {
+                        <tr>
+                            <td>@t.TicketId</td>
+
+                            <td>
+                                <strong>@t.Title</strong>
+                            </td>
+
+                            <td>@t.CreatedByName</td>
+
+                            <td>
+                                <select name="assignedTechnicianId"
+                                        form="f@(t.TicketId)"
+                                        class="form-select form-select-sm">
+
+                                    <option value="">Unassigned</option>
+
+                                    @foreach (var tech in technicians)
+                                    {
+                                        <option value="@tech.Id"
+                                                selected="@(t.AssignedTechnicianId == tech.Id)">
+                                            @tech.Name
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <td>
+                                <select name="status"
+                                        form="f@(t.TicketId)"
+                                        class="form-select form-select-sm">
+
+                                    @foreach (var s in Enum.GetValues<TicketStatus>())
+                                    {
+                                        <option value="@((int)s)"
+                                                selected="@(s == t.Status)">
+                                            @s
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <td>
+                                <select name="priority"
+                                        form="f@(t.TicketId)"
+                                        class="form-select form-select-sm">
+
+                                    @foreach (var p in Enum.GetValues<TicketPriority>())
+                                    {
+                                        <option value="@((int)p)"
+                                                selected="@(p == t.Priority)">
+                                            @p
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                <!-- Save -->
+                                <form id="f@(t.TicketId)"
+                                      action="/mvc/Admin/UpdateTicket"
+                                      method="post"
+                                      class="d-inline">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@t.TicketId" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success">
+                                        Save
+                                    </button>
+                                </form>
+
+                                <a href="/mvc/Admin/TicketDetails/@t.TicketId"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Details
+                                </a>
+
+                                
+                                <form action="/mvc/Admin/DeleteTicket"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete ticket #@t.TicketId and its comments?');">
+
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@t.TicketId" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            No tickets found matching your criteria.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <a  href="/mvc/Admin/Dashboard"
+       class="btn btn-secondary mt-3">
+        Back to Dashboard
+    </a>
+
+</div>

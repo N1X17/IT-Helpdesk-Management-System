@@ -1,10 +1,17 @@
-﻿@{
+﻿
+@{
     int? role = Context.Session.GetInt32("UserRole");
+
     string DashboardPage = "/Index";
-    if (role == 0) DashboardPage = "/Employee/Dashboard";
-    else if (role == 1) DashboardPage = "/Technician/Dashboard";
-    else if (role == 2) DashboardPage = "/Admin/Dashboard";
+
+    if (role == 0)
+        DashboardPage = "/mvc/Employee/Dashboard";
+    else if (role == 1)
+        DashboardPage = "/mvc/Technician/Dashboard";
+    else if (role == 2)
+        DashboardPage = "/mvc/Admin/Dashboard";
 }
+
 
 <!DOCTYPE html>
 <html lang="en">

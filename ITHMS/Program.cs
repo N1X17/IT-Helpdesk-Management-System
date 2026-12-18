@@ -54,7 +54,20 @@ app.MapStaticAssets();
 app.MapRazorPages();
 
 app.MapControllerRoute(
+    name: "employeeMvc",
+    pattern: "mvc/Employee/{action=Dashboard}/{id?}",
+    defaults: new { controller = "Employee" });
+
+app.MapControllerRoute(
+    name: "adminMvc",
+    pattern: "mvc/Admin/{action=Dashboard}/{id?}",
+    defaults: new { controller = "Admin" });
+app.MapControllerRoute(
+    name: "technicianMvc",
+    pattern: "mvc/Technician/{action=Dashboard}/{id?}",
+    defaults: new { controller = "Technician" });
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Tickets}/{action=Index}/{id?}");
-
 app.Run();

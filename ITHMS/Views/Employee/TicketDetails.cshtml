@@ -1,0 +1,68 @@
+@using ITHMS.Models
+@using ITHMS.Services
+@model Ticket
+
+@{
+    ViewData["Title"] = "Ticket Details";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+
+    var comments = ViewBag.Comments as List<CommentRow>
+                   ?? new List<CommentRow>();
+}
+
+<h2 class="mb-4">Ticket Details</h2>
+
+<div class="card shadow-sm">
+
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Ticket #@Model.TicketId</h5>
+    </div>
+
+    <div class="card-body">
+        <h4>@Model.Title</h4>
+
+        <p class="text-muted">@Model.Description</p>
+
+        <hr />
+
+        <p><strong>Category:</strong> @Model.Category</p>
+        <p><strong>Priority:</strong> @Model.Priority</p>
+        <p><strong>Status:</strong> @Model.Status</p>
+        <p><strong>Created At:</strong> @Model.CreatedAt</p>
+        <p><strong>Created By User ID:</strong> @Model.UserId</p>
+
+        <p>
+            <strong>Assigned Technician ID:</strong>
+            @(Model.AssignedTechnicianId?.ToString() ?? "Not Assigned")
+        </p>
+
+        <hr />
+
+        <h5>Ticket Comments</h5>
+
+        @if (comments.Count == 0)
+        {
+            <p class="text-muted">No Comments.</p>
+        }
+        else
+        {
+            @foreach (var comment in comments)
+            {
+                <div class="border rounded p-3 mb-2">
+                    <strong>@comment.AuthorName</strong>
+                    <small class="text-muted">@comment.CreatedAt</small>
+                    <p class="mb-0">@comment.Message</p>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="card-footer">
+        
+        <a href="/mvc/Employee/MyTickets"
+           class="btn btn-secondary">
+            Back to My Tickets
+        </a>
+
+    </div>
+</div>

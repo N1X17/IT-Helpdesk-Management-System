@@ -1,0 +1,128 @@
+
+@model ITHMS.Models.Ticket
+@using ITHMS.Models.Enums
+
+@{
+    ViewData["Title"] = "Edit Ticket";
+    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>Edit Ticket #@Model.TicketId</h2>
+
+    <a href="/mvc/Employee/MyTickets"
+       class="btn btn-sm btn-outline-primary">
+        Back to My Tickets
+    </a>
+
+    <p class="text-muted mt-3">
+        Update your IT support request.
+    </p>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All"
+                     class="alert alert-danger"></div>
+            }
+
+            @if (Model.Status != TicketStatus.Open)
+            {
+                <div class="alert alert-warning">
+                    Only open tickets can be edited.
+                </div>
+            }
+            else
+            {
+                <form action="/mvc/Employee/EditTicket/@Model.TicketId"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Ticket Title
+                        </label>
+
+                        <input type="text"
+                               name="title"
+                               value="@Model.Title"
+                               class="form-control"
+                               minlength="5"
+                               maxlength="100"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Description
+                        </label>
+
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="4"
+                                  minlength="10"
+                                  maxlength="2000"
+                                  required>@Model.Description</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Priority
+                        </label>
+
+                        <select name="priority"
+                                class="form-select">
+                            @foreach (var priority in
+                                Enum.GetValues<TicketPriority>())
+                            {
+                                <option value="@((int)priority)"
+                                        selected="@(Model.Priority == priority)">
+                                    @priority
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Category
+                        </label>
+
+                        <select name="category"
+                                class="form-select"
+                                required>
+
+                            @foreach (var category in new[]
+                            {
+                                "Hardware",
+                                "Software",
+                                "Network",
+                                "Account"
+                            })
+                            {
+                                <option value="@category"
+                                        selected="@(Model.Category == category)">
+                                    @category
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Save Changes
+                    </button>
+
+                    <a href="/mvc/Employee/MyTickets"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </form>
+            }
+
+        </div>
+    </div>
+</div>
