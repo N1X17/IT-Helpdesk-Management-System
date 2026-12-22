@@ -4,7 +4,7 @@
 
 @{
     ViewData["Title"] = "Edit Ticket";
-    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
 }
 
 <div class="container mt-4">
@@ -100,7 +100,8 @@
                                 "Hardware",
                                 "Software",
                                 "Network",
-                                "Account"
+                                "Account",
+                                "Other"
                             })
                             {
                                 <option value="@category"

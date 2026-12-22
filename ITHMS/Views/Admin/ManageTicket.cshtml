@@ -4,7 +4,7 @@
 
 @{
     ViewData["Title"] = "Manage Tickets";
-    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
 
     var tickets = ViewBag.Tickets as List<TicketRow>
                   ?? new List<TicketRow>();

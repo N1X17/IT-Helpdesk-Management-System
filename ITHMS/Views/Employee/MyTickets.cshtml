@@ -4,7 +4,7 @@
 
 @{
     ViewData["Title"] = "View Tickets";
-    Layout = "/Pages/Shared/_DashboardLayout.cshtml";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
 }
 
 <div class="container mt-4">
@@ -27,6 +27,21 @@
     <div class="card shadow mt-4">
         <div class="card-body">
 
+            @if (TempData["SuccessMessage"] is string success)
+            {
+                <div class="alert alert-success">@success</div>
+            }
+            @if (TempData["ErrorMessage"] is string error)
+            {
+                <div class="alert alert-danger">@error</div>
+            }
+            <form action="/mvc/Employee/MyTickets" method="get" class="d-flex gap-2 mb-3">
+                <input type="search" name="searchTerm" value="@ViewBag.SearchTerm"
+                       class="form-control" placeholder="Search title, description, category or status" />
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="/mvc/Employee/MyTickets" class="btn btn-outline-secondary">Clear</a>
+            </form>
+
             @if (ViewBag.Message != null)
             {
                 <div class="alert alert-danger">
@@ -41,13 +56,6 @@
             }
             else
             {
-                <div class="mb-3">
-                    <input type="text"
-                           id="ticketSearch"
-                           class="form-control"
-                           placeholder="Search tickets by title, category, or status..." />
-                </div>
-
                 <table class="table table-bordered table-hover"
                        id="ticketsTable">
                     <thead class="table-light">
@@ -111,19 +119,3 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-            $("#ticketSearch").on("keyup", function () {
-                var search = $(this).val().toLowerCase();
-
-                $("#ticketsTable tbody tr").filter(function () {
-                    $(this).toggle(
-                        $(this).text().toLowerCase().indexOf(search) > -1
-                    );
-                });
-            });
-        });
-    </script>
-}

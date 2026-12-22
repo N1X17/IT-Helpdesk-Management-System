@@ -38,8 +38,8 @@ namespace ITHMS.Data
             
             modelBuilder.Entity<UserAccount>()
                 .HasOne<User>()
-                .WithMany()
-                .HasForeignKey(a => a.UserId)
+                .WithOne()
+                .HasForeignKey<UserAccount>(a => a.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             
@@ -47,6 +47,22 @@ namespace ITHMS.Data
                 .ToTable("TicketComments")
                 .HasKey(c => c.CommentId);
 
+
+            modelBuilder.Entity<Ticket>()
+                .HasOne<User>().WithMany()
+                .HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Ticket>()
+                .HasOne<User>().WithMany()
+                .HasForeignKey(t => t.AssignedTechnicianId).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<TicketComment>()
+                .HasOne<Ticket>().WithMany()
+                .HasForeignKey(c => c.TicketId).OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TicketComment>()
+                .HasOne<User>().WithMany()
+                .HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<TicketSummary>()
                 .HasNoKey()

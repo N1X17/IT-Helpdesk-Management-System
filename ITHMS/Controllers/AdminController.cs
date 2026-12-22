@@ -162,7 +162,7 @@ namespace ITHMS.Controllers
         ViewBag.FilterStatus = filterStatus;
         ViewBag.FilterPriority = filterPriority;
 
-        var query = _context.Tickets.AsNoTracking();
+        var query = _context.TicketSummaries.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
@@ -174,26 +174,21 @@ namespace ITHMS.Controllers
         }
 
         if (filterStatus.HasValue)
-            query = query.Where(t => t.Status == filterStatus.Value);
+            query = query.Where(t => t.Status == (int)filterStatus.Value);
 
         if (filterPriority.HasValue)
-            query = query.Where(t => t.Priority == filterPriority.Value);
+            query = query.Where(t => t.Priority == (int)filterPriority.Value);
 
-        ViewBag.Tickets = (
-            from t in query
-            join u in _context.Users.AsNoTracking()
-                on t.UserId equals u.UserId
-            orderby t.TicketId descending
-            select new TicketRow
+        ViewBag.Tickets = query.OrderByDescending(t => t.TicketId)
+            .Select(t => new TicketRow
             {
                 TicketId = t.TicketId,
                 Title = t.Title,
-                Status = t.Status,
-                Priority = t.Priority,
+                Status = (TicketStatus)t.Status,
+                Priority = (TicketPriority)t.Priority,
                 AssignedTechnicianId = t.AssignedTechnicianId,
-                CreatedByName = u.FullName
-            }
-        ).ToList();
+                CreatedByName = t.CreatedByName
+            }).ToList();
 
         ViewBag.Technicians = _context.Users
             .AsNoTracking()

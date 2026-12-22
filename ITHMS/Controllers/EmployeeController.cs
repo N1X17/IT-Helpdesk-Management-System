@@ -60,17 +60,28 @@ namespace ITHMS.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> MyTickets()
+        public async Task<IActionResult> MyTickets(string? searchTerm)
         {
             var access = CheckAccess();
             if (access != null) return access;
 
             int userId = HttpContext.Session.GetInt32("UserId")!.Value;
 
-            var tickets = await _context.Tickets
-                .Where(t => t.UserId == userId)
-                .OrderByDescending(t => t.CreatedAt)
-                .ToListAsync();
+            var query = _context.Tickets.AsNoTracking()
+                .Where(t => t.UserId == userId);
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                string term = searchTerm.Trim();
+                bool isStatus = Enum.TryParse<TicketStatus>(term, true, out var status)
+                    && Enum.IsDefined(status);
+                query = query.Where(t => t.Title.Contains(term) ||
+                    t.Description.Contains(term) || t.Category.Contains(term) ||
+                    (isStatus && t.Status == status));
+            }
+
+            ViewBag.SearchTerm = searchTerm;
+            var tickets = await query.OrderByDescending(t => t.CreatedAt).ToListAsync();
 
             return View(tickets);
         }
@@ -142,7 +153,7 @@ public IActionResult CreateTicket(
     var access = CheckAccess();
     if (access != null) return access;
 
-    if (!ModelState.IsValid)
+    if (!ModelState.IsValid || !Request.Form.ContainsKey("priority"))
     {
         ViewBag.Message = "Invalid form input.";
         return View();
@@ -162,7 +173,7 @@ public IActionResult CreateTicket(
     else if (category != "Hardware" &&
              category != "Software" &&
              category != "Network" &&
-             category != "Account")
+             category != "Account" && category != "Other")
         ViewBag.Message = "Please select a valid category.";
     else
     {
@@ -278,7 +289,8 @@ public IActionResult EditTicket(
             "Description must be between 10 and 2000 characters.");
     }
 
-    if (!Enum.IsDefined(typeof(TicketPriority), priority))
+    if (!Request.Form.ContainsKey("priority") ||
+        !Enum.IsDefined(typeof(TicketPriority), priority))
     {
         ModelState.AddModelError(
             "",
@@ -288,7 +300,7 @@ public IActionResult EditTicket(
     if (category != "Hardware" &&
         category != "Software" &&
         category != "Network" &&
-        category != "Account")
+        category != "Account" && category != "Other")
     {
         ModelState.AddModelError(
             "",

@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Logout";
+    Layout = "/Views/Shared/_DashboardLayout.cshtml";
+}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <h2 class="mb-3">Logout</h2>
+                    <p>Are you sure you want to logout?</p>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="btn btn-danger" type="submit">Logout</button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Cancel</a>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

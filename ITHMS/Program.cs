@@ -12,8 +12,6 @@ builder.Services.AddDbContext<HelpdeskDbContext>(options =>
 );
 
 
-builder.Services.AddRazorPages();
-
 builder.Services.AddControllersWithViews();
 
 //Session state
@@ -31,14 +29,12 @@ builder.Services.AddMemoryCache();
 //Application state 
 builder.Services.AddSingleton<HelpdeskAppState>();
 
-//SQL helper used by Admin and Technician pages
-
 
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
+    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
@@ -51,7 +47,6 @@ app.UseSession();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages();
 
 app.MapControllerRoute(
     name: "employeeMvc",
@@ -69,5 +64,5 @@ app.MapControllerRoute(
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Tickets}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 app.Run();
