@@ -14,6 +14,12 @@ builder.Services.AddDbContext<HelpdeskDbContext>(options =>
 
 builder.Services.AddControllersWithViews();
 
+// Bearer authentication for remote API clients. MVC keeps its existing session login.
+builder.Services.AddAuthentication().AddBearerToken(options =>
+{
+    options.BearerTokenExpiration = TimeSpan.FromMinutes(30);
+});
+
 //Session state
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -44,9 +50,11 @@ app.UseRouting();
 
 app.UseSession();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "employeeMvc",

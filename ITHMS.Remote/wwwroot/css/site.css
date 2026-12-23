@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #182839; background: #f3f6fa; line-height: 1.5; }
+header { background: #172b43; color: white; }
+nav { max-width: 1160px; margin: auto; padding: 1rem; display: flex; align-items: center; justify-content: space-between; }
+.brand { color: white; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+main { max-width: 1160px; margin: 2rem auto; padding: 0 1rem; }
+h1 { margin: 0 0 .4rem; font-size: 1.8rem; }
+p { margin: .4rem 0 1rem; }
+.panel { background: white; border: 1px solid #dce3ed; border-radius: 10px; padding: 1.25rem; }
+.form-panel { max-width: 640px; margin: 0 auto; }
+label { display: block; font-weight: 600; margin-top: .9rem; }
+input, textarea, select { display: block; font: inherit; width: 100%; padding: .65rem; border: 1px solid #b7c4d3; border-radius: 5px; background: white; margin: .25rem 0 .85rem; }
+button, .button { font: inherit; display: inline-block; text-decoration: none; border: 1px solid transparent; border-radius: 5px; padding: .55rem .85rem; color: white; background: #215c98; cursor: pointer; white-space: nowrap; }
+.secondary { background: #eef2f6; color: #20374e; border-color: #c5d1de; }
+.danger { background: #a52626; }
+.heading, .search, .actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.heading { justify-content: space-between; margin-bottom: 1rem; }
+.search { margin-bottom: 1rem; }
+.search input { flex: 1 1 220px; margin: 0; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .85rem .65rem; border-bottom: 1px solid #dce3ed; vertical-align: top; }
+th { background: #f2f5f8; }
+small { color: #46576a; overflow-wrap: anywhere; }
+.notice, .error:not(:empty):not(.validation-summary-valid) { border-radius: 5px; padding: .75rem; margin-bottom: 1rem; }
+.notice { background: #e2f4e9; color: #185c36; }
+.error:not(:empty):not(.validation-summary-valid) { background: #fce8e7; color: #922323; }
+.validation-summary-valid { display: none; }
+footer { text-align: center; color: #526176; padding: 1rem; }

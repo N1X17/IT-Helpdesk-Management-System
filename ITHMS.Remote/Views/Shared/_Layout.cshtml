@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - ITHMS Remote</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header><nav>
+        <a class="brand" asp-controller="Tickets" asp-action="Index">ITHMS Remote</a>
+        @if (Context.Session.GetString("AccessToken") != null)
+        {
+            <form asp-controller="Tickets" asp-action="Logout" method="post">
+                <button class="secondary" type="submit">Logout</button>
+            </form>
+        }
+    </nav></header>
+    <main>
+        @if (TempData["Message"] is string message)
+        {
+            <p class="notice" role="status">@message</p>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <p class="error" role="alert">@error</p>
+        }
+        @RenderBody()
+    </main>
+    <footer>IT Helpdesk Management System | Remote employee portal</footer>
+</body>
+</html>

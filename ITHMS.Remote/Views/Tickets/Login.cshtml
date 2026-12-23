@@ -1,0 +1,14 @@
+@model LoginInput
+@{ ViewData["Title"] = "Login"; }
+<section class="panel form-panel">
+    <h1>Employee login</h1>
+    <p>Sign in using your existing Helpdesk account.</p>
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="All" class="error"></div>
+        <label asp-for="Email"></label>
+        <input asp-for="Email" type="email" required autocomplete="username" />
+        <label asp-for="Password"></label>
+        <input asp-for="Password" type="password" required autocomplete="current-password" />
+        <button type="submit">Login</button>
+    </form>
+</section>
